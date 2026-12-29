@@ -1,0 +1,6 @@
+{
+  "name": "Mia She — Luxury Perfumes",
+  "description": "A cinematic black-and-gold 3D luxury fragrance boutique featuring interactive WebGL perfume bottles, scroll-driven scent storytelling, personalized scent discovery, and curated extrait collections.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
