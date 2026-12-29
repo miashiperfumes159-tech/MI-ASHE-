@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { ArrowRight, Droplets, Gem, Pause, Play, Truck } from 'lucide-react';
+import { Award, Gift, Leaf, Pause, Play, Sparkles } from 'lucide-react';
 import { SCROLL_PERFUMES, formatPrice, type Perfume } from '../data/perfumes';
 import { PerfumeCanvas } from './PerfumeCanvas';
 import { useStore } from '../context/StoreContext';
@@ -135,56 +135,71 @@ export const ScrollShowcase: React.FC = () => {
         />
 
         <div className="relative mx-auto grid w-full max-w-7xl flex-1 grid-cols-1 items-center gap-2 px-4 py-2 md:gap-4 md:px-10 md:py-4 lg:grid-cols-12">
-          {/* Left Editorial Hero Copy (matches attached template hierarchy!) */}
+          {/* Left Editorial Hero Copy */}
           <div className="relative z-10 flex flex-col justify-center lg:col-span-6 order-2 lg:order-1 pb-2 lg:pb-0">
-            <p className="text-[10px] font-medium tracking-[0.2em] text-[#E5C878] uppercase md:text-[11px]">
-              More Than A Fragrance
-              <span className="mx-2 text-[#E5C878]/45" aria-hidden="true">·</span>
+            <p className="text-[10px] font-medium tracking-[0.24em] text-[#D9B66B] uppercase md:text-[11px]">
+              Discover Your Signature Scent
+              <span className="mx-2 text-[#D9B66B]/45" aria-hidden="true">·</span>
               <span className="text-[#E0D6C6]">{activePerfume.name}</span>
             </p>
 
-            <h1 className="mt-1.5 font-serif text-[clamp(2.15rem,5vw,4.5rem)] font-normal leading-[0.98] tracking-tight text-[#FAF8F5] uppercase md:mt-3">
-              A Scent For Every Side of You
+            <h1 className="mt-2 font-serif text-[clamp(2.35rem,5.4vw,4.7rem)] font-normal leading-[0.98] tracking-tight text-[#FAF8F5] md:mt-3">
+              A Fragrance
+              <br />
+              <span className="italic text-[#D9B66B]">That Defines You</span>
             </h1>
 
-            <p className="mt-2 max-w-md text-xs leading-relaxed text-[#DDD2C2] md:mt-4 md:text-[15px]">
-              Discover handcrafted Eau de Parfum creations—now pouring <strong className="font-medium text-[#FAF8F5]">{activePerfume.name}</strong> ({activePerfume.fragranceProfile.slice(0, 3).join(', ')}).
+            <p className="mt-2.5 max-w-md text-xs leading-relaxed text-[#DDD2C2] md:mt-4 md:text-[15px]">
+              Luxury Eau de Parfum crafted with the finest botanicals to leave a lasting impression—now pouring <strong className="font-medium text-[#FAF8F5]">{activePerfume.name}</strong> ({activePerfume.fragranceProfile.slice(0, 3).join(', ')}).
             </p>
 
-            {/* Template Pill Action Buttons */}
-            <div className="mt-4 flex flex-wrap items-center gap-2.5 md:mt-7 md:gap-3">
+            {/* Champagne Gold Rectangular-Luxury Buttons */}
+            <div className="mt-5 flex flex-wrap items-center gap-3 md:mt-7">
               <a
                 href="#collections"
-                className="inline-flex h-10 items-center gap-2 rounded-full bg-[#FAF8F5] px-5 text-xs font-semibold tracking-[0.04em] text-[#17120E] transition-all active:scale-95 hover:bg-[#E5C878] whitespace-nowrap shrink-0 md:h-11 md:px-6"
+                className="inline-flex h-10 items-center justify-center rounded-sm bg-[#D9B66B] px-7 text-[11px] font-bold tracking-[0.14em] uppercase text-[#0D0B09] transition-all active:scale-95 hover:bg-[#E7CA82] whitespace-nowrap shrink-0 md:h-11 md:px-8"
               >
-                <span>Shop Bestsellers</span>
-                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                Shop Now
               </a>
 
               <button
                 type="button"
                 onClick={() => setSelectedPerfume(activePerfume)}
-                className="inline-flex h-10 items-center gap-2 rounded-full border border-[#FAF8F5]/45 bg-transparent px-5 text-xs font-medium tracking-[0.04em] text-[#FAF8F5] transition-all active:scale-95 hover:border-[#E5C878] hover:text-[#E5C878] whitespace-nowrap shrink-0 cursor-pointer md:h-11 md:px-6"
+                className="inline-flex h-10 items-center justify-center rounded-sm border border-[#FAF8F5]/55 bg-black/25 px-6 text-[11px] font-semibold tracking-[0.14em] uppercase text-[#FAF8F5] transition-all active:scale-95 hover:border-[#D9B66B] hover:text-[#D9B66B] whitespace-nowrap shrink-0 cursor-pointer md:h-11 md:px-7"
               >
-                <span>Inspect 3D</span>
+                Explore 3D Collection
               </button>
             </div>
 
-            {/* Template 3-Icon Value Strip inside hero (hidden on ultra-compact phones to give 3D bottle room) */}
-            <div className="mt-6 hidden max-w-md grid-cols-3 gap-4 border-t border-white/15 pt-5 text-[#EFE7DA] sm:grid md:mt-8">
-              <div className="flex flex-col gap-1.5">
-                <Droplets className="h-4 w-4 text-[#E5C878]" aria-hidden="true" />
-                <span className="text-[11px] font-medium leading-tight">Long-Lasting Fragrance</span>
+            {/* 4-Column Hero Trust Strip matching reference */}
+            <div className="mt-6 hidden max-w-xl grid-cols-4 gap-3 border-t border-white/15 pt-5 text-[#EFE7DA] sm:grid md:mt-8">
+              <div className="flex items-start gap-2">
+                <Leaf className="mt-0.5 h-4 w-4 shrink-0 text-[#D9B66B]" aria-hidden="true" />
+                <div>
+                  <span className="block text-[10px] font-semibold tracking-[0.06em] uppercase leading-tight">Premium</span>
+                  <span className="block text-[10px] text-[#C8BEB0] leading-tight">Ingredients</span>
+                </div>
               </div>
-              <div className="flex flex-col gap-1.5">
-                <Gem className="h-4 w-4 text-[#E5C878]" aria-hidden="true" />
-                <span className="text-[11px] font-medium leading-tight">Premium Ingredients</span>
+              <div className="flex items-start gap-2">
+                <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-[#D9B66B]" aria-hidden="true" />
+                <div>
+                  <span className="block text-[10px] font-semibold tracking-[0.06em] uppercase leading-tight">Expertly</span>
+                  <span className="block text-[10px] text-[#C8BEB0] leading-tight">Crafted</span>
+                </div>
               </div>
-              <div className="flex flex-col gap-1.5">
-                <Truck className="h-4 w-4 text-[#E5C878]" aria-hidden="true" />
-                <span className="text-[11px] font-medium leading-tight">
-                  Free Shipping Above {currency === 'INR' ? '₹4,999' : '$60'}
-                </span>
+              <div className="flex items-start gap-2">
+                <Award className="mt-0.5 h-4 w-4 shrink-0 text-[#D9B66B]" aria-hidden="true" />
+                <div>
+                  <span className="block text-[10px] font-semibold tracking-[0.06em] uppercase leading-tight">Long</span>
+                  <span className="block text-[10px] text-[#C8BEB0] leading-tight">Lasting</span>
+                </div>
+              </div>
+              <div className="flex items-start gap-2">
+                <Gift className="mt-0.5 h-4 w-4 shrink-0 text-[#D9B66B]" aria-hidden="true" />
+                <div>
+                  <span className="block text-[10px] font-semibold tracking-[0.06em] uppercase leading-tight">Elegant</span>
+                  <span className="block text-[10px] text-[#C8BEB0] leading-tight">Packaging</span>
+                </div>
               </div>
             </div>
           </div>

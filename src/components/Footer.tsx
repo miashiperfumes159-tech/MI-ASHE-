@@ -1,10 +1,12 @@
 import React, { useState } from 'react';
-import { ArrowRight, Clock, Mail, MapPin, Phone } from 'lucide-react';
+import { Globe, Mail, Phone } from 'lucide-react';
 import { BrandMark } from './BrandMark';
 import { WHATSAPP_DISPLAY, getWhatsAppUrl } from '../data/perfumes';
+import { useAuth } from '../context/AuthContext';
 import { useStore } from '../context/StoreContext';
 
 export const Footer: React.FC = () => {
+  const { setAccountOpen } = useAuth();
   const { setOrdersOpen, setActiveCategory, showToast, orders } = useStore();
   const [email, setEmail] = useState('');
   const [subscribed, setSubscribed] = useState(false);
@@ -17,147 +19,150 @@ export const Footer: React.FC = () => {
     showToast('Welcome to the Mia She Private List');
   };
 
-  const jumpCategory = (cat: 'Men' | 'Women' | 'Unisex' | 'Gift Sets' | 'Miniatures' | 'Luxury Collection') => {
+  const jumpCategory = (
+    cat: 'All' | 'Men' | 'Women' | 'Unisex' | 'Gift Sets' | 'Miniatures' | 'Luxury Collection'
+  ) => {
     setActiveCategory(cat);
     document.getElementById('collections')?.scrollIntoView({ behavior: 'smooth' });
   };
 
   return (
-    <footer id="contact" className="w-full">
-      {/* Dark Espresso Newsletter Strip (exact template match) */}
-      <div className="bg-gradient-to-r from-[#1A130E] via-[#120D09] to-[#1A130E] py-10 md:py-12">
-        <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-6 px-5 md:flex-row md:items-center md:px-10">
-          <div>
-            <h2 className="font-serif text-3xl font-medium text-[#FAF8F5] md:text-[34px]">
-              Be the First to Know
-            </h2>
-            <p className="mt-1 text-sm text-[#CFC5B8]">
-              Get exclusive offers, limited harvest launches, and fragrance notes straight to your inbox.
+    <footer id="contact" className="w-full bg-[#0B0908] text-[#D8CEBE]">
+      <div className="mx-auto max-w-7xl px-5 py-14 md:px-10 md:py-16">
+        <div className="grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-12">
+          {/* Brand Column */}
+          <div className="lg:col-span-3">
+            <BrandMark variant="dark" heightClass="h-14" showSubline />
+            <p className="mt-4 max-w-xs text-xs leading-relaxed text-[#A89E90]">
+              Luxury fragrances crafted to inspire, enchant, and leave a lasting impression.
             </p>
-          </div>
-
-          {subscribed ? (
-            <p className="rounded-full border border-[#C9A45C]/50 bg-[#C9A45C]/15 px-5 py-2.5 text-xs font-medium text-[#E5C878]">
-              Thank you — you are on the Mia She Private List.
-            </p>
-          ) : (
-            <form onSubmit={handleSubscribe} className="flex w-full max-w-md items-center gap-2 rounded-full bg-white p-1.5">
-              <input
-                type="email"
-                required
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="Enter your email"
-                aria-label="Email address"
-                className="h-9 flex-1 bg-transparent px-4 text-xs text-[#1C1814] placeholder-[#8E8478] focus:outline-none"
-              />
-              <button
-                type="submit"
-                className="inline-flex h-9 items-center gap-1.5 rounded-full bg-[#17120E] px-5 text-xs font-semibold text-[#FAF8F5] transition-colors hover:bg-[#33261C] whitespace-nowrap cursor-pointer"
+            <div className="mt-4 space-y-2 text-xs text-[#C5BBA9]">
+              <a
+                href={getWhatsAppUrl('Hello Mia She Luxury Perfumes, I would like to connect on WhatsApp.')}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center gap-2 hover:text-[#D9B66B]"
               >
-                <span>Subscribe</span>
-                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-              </button>
-            </form>
-          )}
-        </div>
-      </div>
-
-      {/* Crisp Ivory Multi-Column Footer */}
-      <div className="border-t border-[#EAE3D8] bg-white py-14">
-        <div className="mx-auto grid max-w-7xl grid-cols-1 gap-10 px-5 sm:grid-cols-2 lg:grid-cols-12 md:px-10">
-          {/* Logo Column */}
-          <div className="lg:col-span-4">
-            <BrandMark variant="light" heightClass="h-16" />
-            <p className="mt-4 max-w-xs text-xs leading-relaxed text-[#665E54]">
-              Hand-poured Eau de Parfum creations crafted with botanical absolutes, aged resins, and architectural glass.
-            </p>
+                <Phone className="h-3.5 w-3.5 text-[#D9B66B]" aria-hidden="true" />
+                <span>{WHATSAPP_DISPLAY} (WhatsApp)</span>
+              </a>
+              <a
+                href="mailto:miashiperfumes159@gmail.com"
+                className="flex items-center gap-2 hover:text-[#D9B66B]"
+              >
+                <Mail className="h-3.5 w-3.5 text-[#D9B66B]" aria-hidden="true" />
+                <span>miashiperfumes159@gmail.com</span>
+              </a>
+            </div>
           </div>
 
           {/* Shop Column */}
           <div className="lg:col-span-2">
-            <p className="text-xs font-semibold text-[#1C1814]">Shop</p>
-            <ul className="mt-4 space-y-2 text-xs text-[#665E54]">
-              <li><button type="button" onClick={() => jumpCategory('Men')} className="hover:text-[#1C1814] cursor-pointer">Men&apos;s Perfumes</button></li>
-              <li><button type="button" onClick={() => jumpCategory('Women')} className="hover:text-[#1C1814] cursor-pointer">Women&apos;s Perfumes</button></li>
-              <li><button type="button" onClick={() => jumpCategory('Unisex')} className="hover:text-[#1C1814] cursor-pointer">Unisex</button></li>
-              <li><button type="button" onClick={() => jumpCategory('Gift Sets')} className="hover:text-[#1C1814] cursor-pointer">Gift Sets</button></li>
-              <li><button type="button" onClick={() => jumpCategory('Miniatures')} className="hover:text-[#1C1814] cursor-pointer">Miniatures</button></li>
-              <li><button type="button" onClick={() => jumpCategory('Luxury Collection')} className="hover:text-[#1C1814] cursor-pointer">Luxury Collection</button></li>
+            <p className="text-[11px] font-semibold tracking-[0.14em] uppercase text-[#FAF8F5]">
+              Shop
+            </p>
+            <ul className="mt-4 space-y-2 text-xs text-[#A89E90]">
+              <li><button type="button" onClick={() => jumpCategory('All')} className="hover:text-[#D9B66B] cursor-pointer">All Perfumes</button></li>
+              <li><button type="button" onClick={() => jumpCategory('Women')} className="hover:text-[#D9B66B] cursor-pointer">Women</button></li>
+              <li><button type="button" onClick={() => jumpCategory('Men')} className="hover:text-[#D9B66B] cursor-pointer">Men</button></li>
+              <li><button type="button" onClick={() => jumpCategory('Unisex')} className="hover:text-[#D9B66B] cursor-pointer">Unisex</button></li>
+              <li><button type="button" onClick={() => jumpCategory('Gift Sets')} className="hover:text-[#D9B66B] cursor-pointer">Gift Sets</button></li>
+              <li><button type="button" onClick={() => jumpCategory('Miniatures')} className="hover:text-[#D9B66B] cursor-pointer">Miniatures</button></li>
+              <li><button type="button" onClick={() => jumpCategory('Luxury Collection')} className="hover:text-[#D9B66B] cursor-pointer">Luxury Collection</button></li>
             </ul>
           </div>
 
-          {/* Help Column */}
+          {/* Customer Service Column */}
           <div className="lg:col-span-2">
-            <p className="text-xs font-semibold text-[#1C1814]">Help</p>
-            <ul className="mt-4 space-y-2 text-xs text-[#665E54]">
+            <p className="text-[11px] font-semibold tracking-[0.14em] uppercase text-[#FAF8F5]">
+              Customer Service
+            </p>
+            <ul className="mt-4 space-y-2 text-xs text-[#A89E90]">
               <li>
-                <button type="button" onClick={() => setOrdersOpen(true)} className="hover:text-[#1C1814] cursor-pointer">
-                  Track Order {orders.length > 0 ? `(${orders.length})` : ''}
+                <button type="button" onClick={() => setOrdersOpen(true)} className="hover:text-[#D9B66B] cursor-pointer">
+                  Track Your Order {orders.length > 0 ? `(${orders.length})` : ''}
                 </button>
               </li>
-              <li><a href="#collections" className="hover:text-[#1C1814]">Shipping Policy</a></li>
-              <li><a href="#find-scent" className="hover:text-[#1C1814]">Scent Consultation</a></li>
+              <li>
+                <button type="button" onClick={() => setAccountOpen(true)} className="hover:text-[#D9B66B] cursor-pointer">
+                  My Account
+                </button>
+              </li>
               <li>
                 <a
-                  href={getWhatsAppUrl('Hello Mia She, I need assistance with an order or fragrance recommendation.')}
+                  href={getWhatsAppUrl('Hello Mia She, I need assistance with an order or fragrance booking.')}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="hover:text-[#1C1814]"
+                  className="hover:text-[#D9B66B]"
                 >
-                  Chat on WhatsApp
+                  Order on WhatsApp
                 </a>
               </li>
-              <li><span className="text-[#8E8478]">Privilege Code: MIASHE10</span></li>
+              <li><a href="#collections" className="hover:text-[#D9B66B]">Shipping &amp; Delivery</a></li>
+              <li><a href="#find-scent" className="hover:text-[#D9B66B]">Scent Consultation</a></li>
             </ul>
           </div>
 
-          {/* Company Column */}
-          <div className="lg:col-span-1">
-            <p className="text-xs font-semibold text-[#1C1814]">Maison</p>
-            <ul className="mt-4 space-y-2 text-xs text-[#665E54]">
-              <li><a href="#scents" className="hover:text-[#1C1814]">3D Showcase</a></li>
-              <li><a href="#story" className="hover:text-[#1C1814]">Our Story</a></li>
-              <li><a href="#categories" className="hover:text-[#1C1814]">Categories</a></li>
+          {/* About Column */}
+          <div className="lg:col-span-2">
+            <p className="text-[11px] font-semibold tracking-[0.14em] uppercase text-[#FAF8F5]">
+              About Us
+            </p>
+            <ul className="mt-4 space-y-2 text-xs text-[#A89E90]">
+              <li><a href="#story" className="hover:text-[#D9B66B]">Our Story</a></li>
+              <li><a href="#scents" className="hover:text-[#D9B66B]">3D Showcase</a></li>
+              <li><a href="#campaign" className="hover:text-[#D9B66B]">Campaign Film</a></li>
+              <li><span className="text-[#D9B66B]">Code: MIASHE10</span></li>
             </ul>
           </div>
 
-          {/* Contact Column */}
+          {/* Inline Newsletter Column */}
           <div className="lg:col-span-3">
-            <p className="text-xs font-semibold text-[#1C1814]">Contact</p>
-            <ul className="mt-4 space-y-2.5 text-xs text-[#665E54]">
-              <li className="flex items-start gap-2">
-                <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#9E792C]" aria-hidden="true" />
-                <span>Mia She Atelier, Mumbai, India</span>
-              </li>
-              <li className="flex items-center gap-2">
-                <Phone className="h-3.5 w-3.5 shrink-0 text-[#9E792C]" aria-hidden="true" />
-                <a
-                  href={getWhatsAppUrl('Hello Mia She Luxury Perfumes, I would like to connect on WhatsApp.')}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="font-medium text-[#1C1814] hover:text-[#9E792C]"
+            <p className="text-[11px] font-semibold tracking-[0.14em] uppercase text-[#FAF8F5]">
+              Stay in the Scent
+            </p>
+            <p className="mt-3 text-xs leading-relaxed text-[#A89E90]">
+              Subscribe to get exclusive offers, new arrivals &amp; limited releases.
+            </p>
+
+            {subscribed ? (
+              <p className="mt-4 rounded-sm border border-[#D9B66B]/45 bg-[#D9B66B]/10 px-4 py-2.5 text-xs text-[#E5C878]">
+                Thank you — you are on the Mia She list.
+              </p>
+            ) : (
+              <form onSubmit={handleSubscribe} className="mt-4 flex overflow-hidden rounded-sm border border-white/15 bg-[#161310]">
+                <input
+                  type="email"
+                  required
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="Enter your email"
+                  aria-label="Email address"
+                  className="h-10 min-w-0 flex-1 bg-transparent px-3 text-xs text-[#FAF8F5] placeholder-[#8E8478] focus:outline-none"
+                />
+                <button
+                  type="submit"
+                  className="h-10 shrink-0 bg-[#D9B66B] px-4 text-[10px] font-bold tracking-[0.12em] uppercase text-[#0D0B09] transition-colors hover:bg-[#E7CA82] cursor-pointer"
                 >
-                  {WHATSAPP_DISPLAY} (WhatsApp)
-                </a>
-              </li>
-              <li className="flex items-center gap-2">
-                <Mail className="h-3.5 w-3.5 shrink-0 text-[#9E792C]" aria-hidden="true" />
-                <a href="mailto:miashiperfumes159@gmail.com" className="hover:text-[#1C1814]">
-                  miashiperfumes159@gmail.com
-                </a>
-              </li>
-              <li className="flex items-center gap-2">
-                <Clock className="h-3.5 w-3.5 shrink-0 text-[#9E792C]" aria-hidden="true" />
-                <span>Mon – Sat: 10 AM – 7 PM</span>
-              </li>
-            </ul>
+                  Subscribe
+                </button>
+              </form>
+            )}
           </div>
         </div>
 
-        <div className="mx-auto mt-12 flex max-w-7xl flex-col items-center justify-between gap-2 border-t border-[#EAE3D8] px-5 pt-6 text-[11px] text-[#7D7265] sm:flex-row md:px-10">
-          <p>© {new Date().getFullYear()} Mia She Luxury Perfumes. All rights reserved.</p>
-          <p>Handcrafted Extraits de Parfum</p>
+        {/* Bottom Copyright & Payment Bar */}
+        <div className="mt-12 flex flex-col items-center justify-between gap-3 border-t border-white/10 pt-6 text-[11px] text-[#8E8478] sm:flex-row">
+          <p>© {new Date().getFullYear()} Mia She Luxury Perfumes. All Rights Reserved.</p>
+          <div className="flex items-center gap-4">
+            <span className="text-[10px] tracking-[0.1em] uppercase text-[#C5BBA9]">
+              COD · UPI · WhatsApp Booking
+            </span>
+            <span className="inline-flex items-center gap-1.5 text-[#C5BBA9]">
+              <Globe className="h-3.5 w-3.5 text-[#D9B66B]" aria-hidden="true" />
+              <span>Worldwide Shipping</span>
+            </span>
+          </div>
         </div>
       </div>
     </footer>

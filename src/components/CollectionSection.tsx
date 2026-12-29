@@ -1,8 +1,10 @@
 import React, { useMemo, useState } from 'react';
 import { ArrowRight, Heart, MessageCircle, Search, Star } from 'lucide-react';
 import { PERFUMES, formatPrice, getWhatsAppUrl, type ShopCategory } from '../data/perfumes';
-import { BottleIllustration } from './BrandMark';
+import { BottleIllustration, type BottleSilhouette } from './BrandMark';
 import { useStore } from '../context/StoreContext';
+
+const SILHOUETTES: BottleSilhouette[] = ['faceted', 'noir', 'blush', 'regal', 'champagne'];
 
 const FILTER_TABS: ShopCategory[] = [
   'All',
@@ -51,59 +53,63 @@ export const CollectionSection: React.FC = () => {
       aria-label="Our Most Loved Scents"
     >
       <div className="mx-auto max-w-7xl px-5 md:px-10">
-        {/* Heading Row */}
-        <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
-          <div>
-            <p className="text-[11px] font-medium tracking-[0.18em] text-[#7D7265] uppercase">
-              Complete Collection · {PERFUMES.length} Eau de Parfum Creations
-            </p>
-            <h2 className="mt-1 font-serif text-3xl font-medium text-[#1C1814] md:text-4xl">
-              Our Most Loved Scents
-            </h2>
+        {/* Centered Editorial Heading with Gold Diamond Ornament */}
+        <div className="relative text-center">
+          <p className="text-[10px] font-semibold tracking-[0.26em] text-[#B48C3C] uppercase md:text-[11px]">
+            Best Sellers
+          </p>
+          <h2 className="mt-1 font-serif text-3xl font-medium text-[#1C1814] md:text-[42px]">
+            Our Most Loved Scents
+          </h2>
+          <div className="mx-auto mt-2.5 flex max-w-[200px] items-center justify-center gap-2.5" aria-hidden="true">
+            <span className="h-px flex-1 bg-[#D8C59B]" />
+            <span className="h-2 w-2 rotate-45 border border-[#B48C3C]" />
+            <span className="h-px flex-1 bg-[#D8C59B]" />
           </div>
 
-          <div className="flex flex-wrap items-center gap-3">
-            <div className="relative">
-              <Search
-                className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#877C6F]"
-                aria-hidden="true"
-              />
-              <input
-                type="search"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search notes or scents..."
-                aria-label="Search fragrances"
-                className="h-9 w-48 rounded-full border border-[#DDD4C7] bg-white pl-9 pr-3 text-xs text-[#1C1814] placeholder-[#8E8478] focus:border-[#17120E] focus:outline-none sm:w-56"
-              />
-            </div>
+          <button
+            type="button"
+            onClick={() => {
+              setActiveCategory('All');
+              setQuery('');
+            }}
+            className="mt-3 inline-flex items-center gap-1 text-[11px] font-semibold tracking-[0.12em] uppercase text-[#1C1814] hover:text-[#9E792C] transition-colors whitespace-nowrap cursor-pointer md:absolute md:right-0 md:top-6 md:mt-0"
+          >
+            <span>View All Products</span>
+            <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+          </button>
+        </div>
 
-            <div className="inline-flex rounded-full border border-[#DDD4C7] bg-white p-0.5" role="group" aria-label="Currency selector">
-              {(['INR', 'USD'] as const).map((c) => (
-                <button
-                  key={c}
-                  type="button"
-                  onClick={() => setCurrency(c)}
-                  className={`h-8 rounded-full px-3 text-[11px] font-semibold transition-colors cursor-pointer whitespace-nowrap ${
-                    currency === c ? 'bg-[#17120E] text-[#FAF8F5]' : 'text-[#665E54] hover:text-[#1C1814]'
-                  }`}
-                >
-                  {c === 'INR' ? '₹ INR' : '$ USD'}
-                </button>
-              ))}
-            </div>
+        {/* Utility Search + Currency Bar */}
+        <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
+          <div className="relative flex-1 max-w-xs">
+            <Search
+              className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#877C6F]"
+              aria-hidden="true"
+            />
+            <input
+              type="search"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Search notes or scents..."
+              aria-label="Search fragrances"
+              className="h-9 w-full rounded-full border border-[#DDD4C7] bg-white pl-9 pr-3 text-xs text-[#1C1814] placeholder-[#8E8478] focus:border-[#17120E] focus:outline-none"
+            />
+          </div>
 
-            <button
-              type="button"
-              onClick={() => {
-                setActiveCategory('All');
-                setQuery('');
-              }}
-              className="inline-flex items-center gap-1 text-xs font-medium text-[#1C1814] hover:text-[#9E792C] transition-colors whitespace-nowrap cursor-pointer"
-            >
-              <span>View All Products</span>
-              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-            </button>
+          <div className="inline-flex rounded-full border border-[#DDD4C7] bg-white p-0.5" role="group" aria-label="Currency selector">
+            {(['INR', 'USD'] as const).map((c) => (
+              <button
+                key={c}
+                type="button"
+                onClick={() => setCurrency(c)}
+                className={`h-8 rounded-full px-3 text-[11px] font-semibold transition-colors cursor-pointer whitespace-nowrap ${
+                  currency === c ? 'bg-[#17120E] text-[#FAF8F5]' : 'text-[#665E54] hover:text-[#1C1814]'
+                }`}
+              >
+                {c === 'INR' ? '₹ INR' : '$ USD'}
+              </button>
+            ))}
           </div>
         </div>
 
@@ -152,14 +158,24 @@ export const CollectionSection: React.FC = () => {
               const v100 = perfume.variants[0];
               const isWished = wishlist.includes(perfume.id);
               const capStyle = idx % 2 === 0 ? 'espresso' : 'gold';
+              const isDarkScent =
+                perfume.id === 'oudraven' ||
+                perfume.id === 'alpha-noir' ||
+                perfume.id === 'venomous';
+              const isRoseScent = perfume.id === 'divera' || perfume.id === 'aureve';
+              const silhouette: BottleSilhouette = isDarkScent
+                ? 'noir'
+                : isRoseScent
+                ? 'blush'
+                : SILHOUETTES[idx % SILHOUETTES.length];
 
               return (
                 <article
                   key={perfume.id}
-                  className="group flex flex-col rounded-2xl border border-[#EAE3D8] bg-white p-2.5 transition-all duration-200 sm:p-3.5 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-[#2A1E15]/[0.06]"
+                  className="group flex flex-col rounded-xl border border-[#EAE3D8] bg-white p-2.5 transition-all duration-200 sm:p-3.5 hover:-translate-y-0.5 hover:border-[#D9B66B]/70 hover:shadow-lg hover:shadow-[#2A1E15]/[0.07]"
                 >
-                  {/* Soft neutral square studio frame */}
-                  <div className="relative flex aspect-[4/4] w-full items-center justify-center overflow-hidden rounded-xl bg-[#F3EFE9] p-2 sm:aspect-[4/3.5] sm:p-4">
+                  {/* Crisp light-ivory studio frame */}
+                  <div className="relative flex aspect-[4/4] w-full items-center justify-center overflow-hidden rounded-lg bg-[#F5F2ED] p-2 sm:aspect-[4/3.5] sm:p-4">
                     <button
                       type="button"
                       onClick={() => toggleWishlist(perfume.id)}
@@ -181,6 +197,7 @@ export const CollectionSection: React.FC = () => {
                         attenuationHex={perfume.visual.attenuationHex}
                         volumeLabel={v100.volumeLabel}
                         capStyle={capStyle}
+                        silhouette={silhouette}
                         className="transition-transform duration-300 group-hover:scale-105"
                       />
                     </button>

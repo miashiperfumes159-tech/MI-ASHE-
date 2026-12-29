@@ -12,7 +12,7 @@ interface BrandMarkProps {
  * Renders the supplied transparent Mia She logo.
  * On light ivory/white backgrounds (`variant="light"`), the full crimson lotus,
  * gold script, and black "LUXURY PERFUMES" tagline display crisply uncropped.
- * On dark espresso/obsidian backgrounds (`variant="dark"`), the black tagline is cropped
+ * On dark obsidian/espresso backgrounds (`variant="dark"`), the black tagline is cropped
  * and replaced with optional warm champagne-gold typography.
  */
 export const BrandMark: React.FC<BrandMarkProps> = ({
@@ -38,8 +38,8 @@ export const BrandMark: React.FC<BrandMarkProps> = ({
           />
         </span>
         {showSubline && (
-          <span className="mt-1 font-sans text-[10px] font-medium tracking-[0.34em] text-[#E5C878] uppercase whitespace-nowrap">
-            Luxury Perfumes
+          <span className="mt-1 font-sans text-[10px] font-medium tracking-[0.34em] text-[#D9B66B] uppercase whitespace-nowrap">
+            Perfumes
           </span>
         )}
       </span>
@@ -58,18 +58,21 @@ export const BrandMark: React.FC<BrandMarkProps> = ({
   );
 };
 
+export type BottleSilhouette = 'faceted' | 'noir' | 'blush' | 'regal' | 'champagne';
+
 interface BottleShowcaseCardProps {
   name: string;
   liquidHex: string;
   attenuationHex: string;
   volumeLabel?: string;
   capStyle?: 'gold' | 'espresso';
+  silhouette?: BottleSilhouette;
   className?: string;
 }
 
 /**
- * Crisp studio SVG flacon illustration for light-ivory bestseller cards and circular categories.
- * Guarantees uniform geometry, crisp reflections, and zero broken external image URLs.
+ * Refined studio SVG flacon illustration inspired by classic luxury glass silhouettes.
+ * Every single bottle displays the actual supplied Mia She logo inside an embossed foil plate.
  */
 export const BottleIllustration: React.FC<BottleShowcaseCardProps> = ({
   name,
@@ -77,10 +80,17 @@ export const BottleIllustration: React.FC<BottleShowcaseCardProps> = ({
   attenuationHex,
   volumeLabel = '100 ML',
   capStyle = 'espresso',
+  silhouette = 'faceted',
   className = '',
 }) => {
-  const safeId = `${name.toLowerCase().replace(/[^a-z0-9]/g, '')}-${capStyle}`;
-  const isGoldCap = capStyle === 'gold';
+  const safeId = `${name.toLowerCase().replace(/[^a-z0-9]/g, '')}-${capStyle}-${silhouette}`;
+  const isNoir = silhouette === 'noir';
+  const isGoldCap = capStyle === 'gold' || silhouette === 'regal' || silhouette === 'champagne';
+  const isGlassCap = silhouette === 'faceted' || silhouette === 'blush';
+
+  const bodyX = silhouette === 'regal' ? 56 : 50;
+  const bodyW = silhouette === 'regal' ? 108 : 120;
+  const bodyRx = silhouette === 'noir' || silhouette === 'blush' ? 8 : 12;
 
   return (
     <svg
@@ -91,77 +101,126 @@ export const BottleIllustration: React.FC<BottleShowcaseCardProps> = ({
     >
       <defs>
         <linearGradient id={`cap-${safeId}`} x1="0%" y1="0%" x2="100%" y2="0%">
-          {isGoldCap ? (
+          {isGlassCap ? (
             <>
-              <stop offset="0%" stopColor="#9C7522" />
-              <stop offset="30%" stopColor="#F0D88E" />
-              <stop offset="65%" stopColor="#C9A45C" />
-              <stop offset="100%" stopColor="#8A641A" />
+              <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.92" />
+              <stop offset="28%" stopColor="#F3EFE8" stopOpacity="0.65" />
+              <stop offset="68%" stopColor="#FFFFFF" stopOpacity="0.45" />
+              <stop offset="100%" stopColor="#D7CEC2" stopOpacity="0.9" />
+            </>
+          ) : isGoldCap ? (
+            <>
+              <stop offset="0%" stopColor="#8F6A1D" />
+              <stop offset="30%" stopColor="#F3DC94" />
+              <stop offset="62%" stopColor="#C9A45C" />
+              <stop offset="100%" stopColor="#7A5612" />
             </>
           ) : (
             <>
-              <stop offset="0%" stopColor="#14110E" />
-              <stop offset="32%" stopColor="#3B332C" />
-              <stop offset="70%" stopColor="#171310" />
-              <stop offset="100%" stopColor="#090706" />
+              <stop offset="0%" stopColor="#0E0C0B" />
+              <stop offset="34%" stopColor="#322C27" />
+              <stop offset="70%" stopColor="#120F0D" />
+              <stop offset="100%" stopColor="#050404" />
             </>
           )}
         </linearGradient>
         <linearGradient id={`liquid-${safeId}`} x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stopColor={liquidHex} stopOpacity="0.88" />
-          <stop offset="52%" stopColor={attenuationHex} stopOpacity="0.92" />
-          <stop offset="100%" stopColor={liquidHex} stopOpacity="0.95" />
+          {isNoir ? (
+            <>
+              <stop offset="0%" stopColor="#26211D" />
+              <stop offset="50%" stopColor="#12100F" />
+              <stop offset="100%" stopColor="#060505" />
+            </>
+          ) : (
+            <>
+              <stop offset="0%" stopColor={liquidHex} stopOpacity="0.86" />
+              <stop offset="52%" stopColor={attenuationHex} stopOpacity="0.92" />
+              <stop offset="100%" stopColor={liquidHex} stopOpacity="0.95" />
+            </>
+          )}
         </linearGradient>
         <linearGradient id={`glass-${safeId}`} x1="0%" y1="0%" x2="100%" y2="0%">
-          <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.58" />
-          <stop offset="16%" stopColor="#FFFFFF" stopOpacity="0.12" />
-          <stop offset="84%" stopColor="#FFFFFF" stopOpacity="0.06" />
-          <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0.44" />
+          <stop offset="0%" stopColor="#FFFFFF" stopOpacity={isNoir ? '0.26' : '0.62'} />
+          <stop offset="16%" stopColor="#FFFFFF" stopOpacity={isNoir ? '0.06' : '0.14'} />
+          <stop offset="84%" stopColor="#FFFFFF" stopOpacity="0.05" />
+          <stop offset="100%" stopColor="#FFFFFF" stopOpacity={isNoir ? '0.22' : '0.46'} />
         </linearGradient>
         <linearGradient id={`label-${safeId}`} x1="0%" y1="0%" x2="0%" y2="100%">
-          <stop offset="0%" stopColor="#FFFFFF" />
-          <stop offset="100%" stopColor="#F5EFE4" />
+          <stop offset="0%" stopColor={isNoir ? '#FFFFFF' : '#FFFFFF'} />
+          <stop offset="100%" stopColor={isNoir ? '#F2ECE1' : '#F6F0E6'} />
         </linearGradient>
       </defs>
 
-      {/* Soft grounded studio shadow */}
-      <ellipse cx="110" cy="233" rx="58" ry="8" fill="#2A2018" opacity="0.22" />
+      {/* Soft studio ground reflection shadow */}
+      <ellipse cx="110" cy="234" rx="60" ry="7.5" fill="#1A130D" opacity="0.2" />
+      <ellipse cx="110" cy="232" rx="44" ry="4" fill="#1A130D" opacity="0.16" />
 
-      {/* Cylindrical luxury cap */}
-      <rect x="86" y="34" width="48" height="44" rx="4" fill={`url(#cap-${safeId})`} />
-      <rect x="86" y="34" width="48" height="4" rx="2" fill="#FFFFFF" opacity="0.25" />
-      {/* Gold collar ring */}
-      <rect x="92" y="78" width="36" height="11" rx="2" fill="#C9A45C" />
-      <rect x="92" y="81" width="36" height="2" fill="#F2DDA0" opacity="0.65" />
+      {/* Luxury Cap */}
+      {isGlassCap ? (
+        <>
+          <rect x="81" y="30" width="58" height="46" rx="5" fill={`url(#cap-${safeId})`} stroke="#CFC5B6" strokeWidth="1.2" />
+          <rect x="92" y="36" width="36" height="34" rx="3" fill="#FFFFFF" opacity="0.32" />
+          <rect x="85" y="33" width="6" height="38" rx="2" fill="#FFFFFF" opacity="0.72" />
+        </>
+      ) : (
+        <>
+          <rect x="84" y="32" width="52" height="44" rx="4" fill={`url(#cap-${safeId})`} />
+          <rect x="84" y="32" width="52" height="4" rx="2" fill="#FFFFFF" opacity="0.26" />
+        </>
+      )}
 
-      {/* Outer heavy crystal glass flacon */}
+      {/* Brushed Gold Atomizer Collar */}
+      <rect x="90" y="76" width="40" height="13" rx="2" fill="#C9A45C" />
+      <rect x="90" y="79" width="40" height="2.5" fill="#F5E3AC" opacity="0.7" />
+      <rect x="94" y="85" width="32" height="2" fill="#7D5C18" opacity="0.55" />
+
+      {/* Heavy Crystal Outer Glass Flacon */}
       <rect
-        x="52"
+        x={bodyX}
         y="89"
-        width="116"
+        width={bodyW}
         height="140"
-        rx="10"
-        fill="#FFFFFF"
-        fillOpacity="0.45"
-        stroke="#C5B9A7"
-        strokeWidth="1.2"
+        rx={bodyRx}
+        fill={isNoir ? '#0D0B0A' : '#FFFFFF'}
+        fillOpacity={isNoir ? '0.96' : '0.46'}
+        stroke={isNoir ? '#2F2821' : '#C7BBA9'}
+        strokeWidth="1.3"
       />
 
-      {/* Inner liquid chamber */}
-      <rect x="61" y="102" width="98" height="106" rx="6" fill={`url(#liquid-${safeId})`} />
-      {/* Meniscus top sheen */}
-      <rect x="62" y="102" width="96" height="3" rx="1.5" fill="#FFFFFF" opacity="0.58" />
+      {/* Inner Perfumed Liquid Chamber */}
+      <rect
+        x={bodyX + 8}
+        y="101"
+        width={bodyW - 16}
+        height="108"
+        rx="6"
+        fill={`url(#liquid-${safeId})`}
+      />
+      {!isNoir && (
+        <rect x={bodyX + 9} y="101" width={bodyW - 18} height="3" rx="1.5" fill="#FFFFFF" opacity="0.6" />
+      )}
 
-      {/* Thick optical bottom punt glass reflection */}
-      <rect x="57" y="208" width="106" height="17" rx="5" fill="#FFFFFF" opacity="0.42" />
-      <rect x="62" y="221" width="96" height="3" rx="1.5" fill="#C9A45C" opacity="0.4" />
+      {/* Thick Optical Punt Glass Base */}
+      {!isNoir && (
+        <>
+          <rect x={bodyX + 5} y="209" width={bodyW - 10} height="16" rx="5" fill="#FFFFFF" opacity="0.46" />
+          <rect x={bodyX + 10} y="222" width={bodyW - 20} height="2.5" rx="1.25" fill="#C9A45C" opacity="0.42" />
+        </>
+      )}
 
-      {/* Glass specular highlights */}
-      <rect x="52" y="89" width="116" height="140" rx="10" fill={`url(#glass-${safeId})`} />
-      <rect x="64" y="96" width="5" height="118" rx="2.5" fill="#FFFFFF" opacity="0.52" />
-      <rect x="151" y="98" width="3" height="112" rx="1.5" fill="#FFFFFF" opacity="0.38" />
+      {/* Faceted Vertical Studio Reflections */}
+      <rect
+        x={bodyX}
+        y="89"
+        width={bodyW}
+        height="140"
+        rx={bodyRx}
+        fill={`url(#glass-${safeId})`}
+      />
+      <rect x={bodyX + 12} y="95" width="5" height="120" rx="2.5" fill="#FFFFFF" opacity={isNoir ? '0.2' : '0.56'} />
+      <rect x={bodyX + bodyW - 16} y="98" width="3" height="114" rx="1.5" fill="#FFFFFF" opacity={isNoir ? '0.16' : '0.42'} />
 
-      {/* Embossed ivory & gold foil front label with REAL Mia She Logo */}
+      {/* Embossed Ivory & Gold Foil Front Label with REAL Mia She Logo */}
       <rect
         x="72"
         y="114"
@@ -180,7 +239,7 @@ export const BottleIllustration: React.FC<BottleShowcaseCardProps> = ({
         rx="1"
         fill="none"
         stroke="#C9A45C"
-        strokeOpacity="0.45"
+        strokeOpacity="0.48"
         strokeWidth="0.7"
       />
       <image
@@ -191,7 +250,7 @@ export const BottleIllustration: React.FC<BottleShowcaseCardProps> = ({
         height="41"
         preserveAspectRatio="xMidYMid meet"
       />
-      <line x1="86" y1="164" x2="134" y2="164" stroke="#C9A45C" strokeWidth="0.7" />
+      <line x1="86" y1="164" x2="134" y2="164" stroke="#C9A45C" strokeWidth="0.75" />
       <text
         x="110"
         y="176"
