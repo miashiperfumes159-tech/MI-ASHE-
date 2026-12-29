@@ -136,13 +136,11 @@ export const ScentFinder: React.FC = () => {
                 </p>
               </div>
 
-              <div className="mx-auto my-3 h-56 w-48">
+              <div className="mx-auto my-4 h-64 w-52 overflow-hidden rounded-xl border border-[#E2D8C8] bg-[#F5F2ED] shadow-md">
                 <BottleIllustration
                   name={match.name}
-                  liquidHex={match.visual.liquidHex}
-                  attenuationHex={match.visual.attenuationHex}
                   volumeLabel={variant100.volumeLabel}
-                  capStyle="gold"
+                  fit="cover"
                 />
               </div>
 

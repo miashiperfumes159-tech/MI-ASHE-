@@ -19,8 +19,8 @@ const CATEGORIES: CategoryItem[] = [
   { id: 'Women', title: 'Women', subtitle: 'Perfumes', name: 'Divera', liquidHex: '#E59BB0', attenuationHex: '#B45674', capStyle: 'gold', silhouette: 'blush', tintBg: '#F6ECEE' },
   { id: 'Men', title: 'Men', subtitle: 'Perfumes', name: 'Oudraven', liquidHex: '#1C1613', attenuationHex: '#0A0807', capStyle: 'espresso', silhouette: 'noir', tintBg: '#EFECE8' },
   { id: 'Unisex', title: 'Unisex', subtitle: 'Perfumes', name: 'Ambravex', liquidHex: '#E4C276', attenuationHex: '#A67A28', capStyle: 'gold', silhouette: 'champagne', tintBg: '#F5F0E6' },
-  { id: 'Gift Sets', title: 'Gift Sets', subtitle: 'Perfect Gifts', name: 'Reign', liquidHex: '#D8A24A', attenuationHex: '#84551A', capStyle: 'gold', silhouette: 'regal', tintBg: '#F3EAE6' },
-  { id: 'Miniatures', title: 'Miniatures', subtitle: 'Travel Sprays', name: 'Deep Azure', liquidHex: '#4E99BE', attenuationHex: '#1B5272', capStyle: 'gold', silhouette: 'faceted', tintBg: '#EEF2F4' },
+  { id: 'Gift Sets', title: 'Gift Sets', subtitle: 'Perfect Gifts', name: 'Reign', liquidHex: '#D8A24A', attenuationHex: '#84551A', capStyle: 'gold', silhouette: 'velvet', tintBg: '#F3EAE6' },
+  { id: 'Miniatures', title: 'Miniatures', subtitle: 'Travel Sprays', name: 'Deep Azure', liquidHex: '#4E99BE', attenuationHex: '#1B5272', capStyle: 'gold', silhouette: 'azure', tintBg: '#EEF2F4' },
   { id: 'Luxury Collection', title: 'Luxury', subtitle: 'Collection', name: 'Majestor', liquidHex: '#DC8531', attenuationHex: '#8C440C', capStyle: 'gold', silhouette: 'regal', tintBg: '#F4EDE3' },
 ];
 
@@ -53,7 +53,7 @@ export const CategoryStrip: React.FC = () => {
                 }`}
               >
                 <span
-                  className={`flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-full border p-1.5 transition-all duration-200 ${
+                  className={`flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-full border transition-all duration-200 ${
                     isSelected
                       ? 'border-[#C9A45C] ring-1 ring-[#C9A45C]'
                       : 'border-[#E8E1D6] group-hover:border-[#C9A45C]'
@@ -62,11 +62,8 @@ export const CategoryStrip: React.FC = () => {
                 >
                   <BottleIllustration
                     name={cat.name}
-                    liquidHex={cat.liquidHex}
-                    attenuationHex={cat.attenuationHex}
-                    capStyle={cat.capStyle}
                     silhouette={cat.silhouette}
-                    volumeLabel=""
+                    fit="cover"
                     className="transition-transform duration-300 group-hover:scale-105"
                   />
                 </span>

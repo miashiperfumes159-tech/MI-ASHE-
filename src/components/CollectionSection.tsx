@@ -1,10 +1,9 @@
 import React, { useMemo, useState } from 'react';
 import { ArrowRight, Heart, MessageCircle, Search, Star } from 'lucide-react';
 import { PERFUMES, formatPrice, getWhatsAppUrl, type ShopCategory } from '../data/perfumes';
-import { BottleIllustration, type BottleSilhouette } from './BrandMark';
+import { BottleIllustration } from './BrandMark';
+import { resolveBottleStyle } from '../data/bottleImages';
 import { useStore } from '../context/StoreContext';
-
-const SILHOUETTES: BottleSilhouette[] = ['faceted', 'noir', 'blush', 'regal', 'champagne'];
 
 const FILTER_TABS: ShopCategory[] = [
   'All',
@@ -158,29 +157,20 @@ export const CollectionSection: React.FC = () => {
               const v100 = perfume.variants[0];
               const isWished = wishlist.includes(perfume.id);
               const capStyle = idx % 2 === 0 ? 'espresso' : 'gold';
-              const isDarkScent =
-                perfume.id === 'oudraven' ||
-                perfume.id === 'alpha-noir' ||
-                perfume.id === 'venomous';
-              const isRoseScent = perfume.id === 'divera' || perfume.id === 'aureve';
-              const silhouette: BottleSilhouette = isDarkScent
-                ? 'noir'
-                : isRoseScent
-                ? 'blush'
-                : SILHOUETTES[idx % SILHOUETTES.length];
+              const silhouette = resolveBottleStyle(perfume.id);
 
               return (
                 <article
                   key={perfume.id}
                   className="group flex flex-col rounded-xl border border-[#EAE3D8] bg-white p-2.5 transition-all duration-200 sm:p-3.5 hover:-translate-y-0.5 hover:border-[#D9B66B]/70 hover:shadow-lg hover:shadow-[#2A1E15]/[0.07]"
                 >
-                  {/* Crisp light-ivory studio frame */}
-                  <div className="relative flex aspect-[4/4] w-full items-center justify-center overflow-hidden rounded-lg bg-[#F5F2ED] p-2 sm:aspect-[4/3.5] sm:p-4">
+                  {/* Full-bleed luxury studio photo frame */}
+                  <div className="relative aspect-[4/4.6] w-full overflow-hidden rounded-lg bg-[#F5F2ED]">
                     <button
                       type="button"
                       onClick={() => toggleWishlist(perfume.id)}
                       aria-label={isWished ? `Remove ${perfume.name} from wishlist` : `Save ${perfume.name} to wishlist`}
-                      className="absolute right-2 top-2 z-10 inline-flex h-8 w-8 items-center justify-center rounded-full bg-white/95 text-[#4B443D] transition-transform active:scale-90 hover:text-[#9B1C1C] cursor-pointer sm:right-3 sm:top-3"
+                      className="absolute right-2 top-2 z-10 inline-flex h-8 w-8 items-center justify-center rounded-full bg-white/95 text-[#4B443D] shadow-sm transition-transform active:scale-90 hover:text-[#9B1C1C] cursor-pointer sm:right-2.5 sm:top-2.5"
                     >
                       <Heart className={`h-3.5 w-3.5 sm:h-4 sm:w-4 ${isWished ? 'fill-[#9B1C1C] text-[#9B1C1C]' : ''}`} />
                     </button>
@@ -188,16 +178,15 @@ export const CollectionSection: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => setSelectedPerfume(perfume)}
-                      className="h-full w-full max-w-[140px] cursor-pointer focus-visible:outline-none sm:max-w-[185px]"
+                      className="block h-full w-full cursor-pointer focus-visible:outline-none"
                       aria-label={`Inspect ${perfume.name} in 3D`}
                     >
                       <BottleIllustration
                         name={perfume.name}
-                        liquidHex={perfume.visual.liquidHex}
-                        attenuationHex={perfume.visual.attenuationHex}
                         volumeLabel={v100.volumeLabel}
                         capStyle={capStyle}
                         silhouette={silhouette}
+                        fit="cover"
                         className="transition-transform duration-300 group-hover:scale-105"
                       />
                     </button>

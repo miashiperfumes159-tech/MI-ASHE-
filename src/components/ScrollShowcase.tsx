@@ -205,7 +205,7 @@ export const ScrollShowcase: React.FC = () => {
           </div>
 
           {/* Right Live Interactive 3D Perfume Bottle Stage */}
-          <div className="relative flex h-[250px] w-full items-center justify-center sm:h-[360px] lg:col-span-6 lg:h-[calc(100vh-170px)] order-1 lg:order-2">
+          <div className="relative flex h-[290px] w-full items-center justify-center sm:h-[380px] lg:col-span-6 lg:h-[calc(100vh-170px)] order-1 lg:order-2">
             {/* Subtle italic editorial accent echoing "Good Scents Brighter Days" from template */}
             <p
               className="pointer-events-none absolute right-2 top-6 z-10 hidden font-serif text-xl italic leading-tight text-[#F5EFE6]/85 md:block lg:right-4 lg:top-10 lg:text-2xl text-right"

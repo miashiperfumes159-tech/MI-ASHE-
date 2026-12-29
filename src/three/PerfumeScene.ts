@@ -122,6 +122,65 @@ function createGlowHaloTexture(): THREE.CanvasTexture {
   return tex;
 }
 
+function createGlassReflectionStripTexture(): THREE.CanvasTexture {
+  const w = 64;
+  const h = 256;
+  const canvas = document.createElement('canvas');
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext('2d')!;
+  const hGrad = ctx.createLinearGradient(0, 0, w, 0);
+  hGrad.addColorStop(0, 'rgba(255, 248, 228, 0)');
+  hGrad.addColorStop(0.28, 'rgba(255, 246, 218, 0.28)');
+  hGrad.addColorStop(0.5, 'rgba(255, 252, 240, 0.92)');
+  hGrad.addColorStop(0.72, 'rgba(255, 232, 178, 0.32)');
+  hGrad.addColorStop(1, 'rgba(255, 248, 228, 0)');
+  ctx.fillStyle = hGrad;
+  ctx.fillRect(0, 0, w, h);
+
+  // Softly fade top and bottom ends into the bevels
+  ctx.globalCompositeOperation = 'destination-in';
+  const vGrad = ctx.createLinearGradient(0, 0, 0, h);
+  vGrad.addColorStop(0, 'rgba(255,255,255,0)');
+  vGrad.addColorStop(0.14, 'rgba(255,255,255,0.92)');
+  vGrad.addColorStop(0.52, 'rgba(255,255,255,1)');
+  vGrad.addColorStop(0.88, 'rgba(255,255,255,0.75)');
+  vGrad.addColorStop(1, 'rgba(255,255,255,0)');
+  ctx.fillStyle = vGrad;
+  ctx.fillRect(0, 0, w, h);
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+function createGoldSheenTexture(): THREE.CanvasTexture {
+  const w = 256;
+  const h = 256;
+  const canvas = document.createElement('canvas');
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext('2d')!;
+  ctx.clearRect(0, 0, w, h);
+  const grad = ctx.createLinearGradient(w * 0.25, 0, w * 0.75, h);
+  grad.addColorStop(0, 'rgba(255, 234, 176, 0)');
+  grad.addColorStop(0.38, 'rgba(255, 226, 150, 0)');
+  grad.addColorStop(0.47, 'rgba(255, 238, 184, 0.34)');
+  grad.addColorStop(0.5, 'rgba(255, 250, 226, 0.62)');
+  grad.addColorStop(0.53, 'rgba(235, 194, 96, 0.30)');
+  grad.addColorStop(0.62, 'rgba(255, 226, 150, 0)');
+  grad.addColorStop(1, 'rgba(255, 234, 176, 0)');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, w, h);
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.wrapS = THREE.ClampToEdgeWrapping;
+  tex.wrapT = THREE.ClampToEdgeWrapping;
+  tex.repeat.set(0.65, 1);
+  return tex;
+}
+
 export class PerfumeSceneController {
   private container: HTMLElement;
   private renderer: THREE.WebGLRenderer;
@@ -140,10 +199,16 @@ export class PerfumeSceneController {
   private glassMat: THREE.MeshPhysicalMaterial;
   private puntMat: THREE.MeshPhysicalMaterial;
   private rimLight: THREE.DirectionalLight;
+  private goldRimLight: THREE.DirectionalLight;
+  private goldSpecLight: THREE.PointLight;
   private backPointLight: THREE.PointLight;
   private keyLight: THREE.DirectionalLight;
   private hemiLight: THREE.HemisphereLight;
   private haloMat: THREE.MeshBasicMaterial;
+  private labelSheenTex: THREE.CanvasTexture;
+  private labelSheenMat: THREE.MeshBasicMaterial;
+  private leftGlassSpecMat: THREE.MeshBasicMaterial;
+  private rightGlassSpecMat: THREE.MeshBasicMaterial;
   private plinthGroup: THREE.Group;
 
   private labelCanvas: HTMLCanvasElement;
@@ -243,24 +308,24 @@ export class PerfumeSceneController {
     this.disposables.push(envTarget);
     pmremGenerator.dispose();
 
-    // Camera
-    this.camera = new THREE.PerspectiveCamera(this.mode === 'inspect' ? 32 : 34, width / height, 0.1, 60);
+    // Camera (framed boldly so the bottle commands the stage)
+    this.camera = new THREE.PerspectiveCamera(this.mode === 'inspect' ? 31 : 33, width / height, 0.1, 60);
     if (this.mode === 'inspect') {
-      this.camera.position.set(0.5, 1.35, 6.4);
+      this.camera.position.set(0.42, 1.38, 5.45);
     } else {
-      this.camera.position.set(0, 1.1, 6.8);
+      this.camera.position.set(0, 1.24, 5.75);
     }
-    this.camera.lookAt(0, 0.85, 0);
+    this.camera.lookAt(0, 1.02, 0);
 
     // OrbitControls only in inspect mode
     if (this.mode === 'inspect') {
       this.controls = new OrbitControls(this.camera, this.renderer.domElement);
-      this.controls.target.set(0, 0.88, 0);
+      this.controls.target.set(0, 1.02, 0);
       this.controls.enablePan = false;
       this.controls.enableDamping = !this.isSoftwareGl;
       this.controls.dampingFactor = 0.06;
-      this.controls.minDistance = 4.2;
-      this.controls.maxDistance = 9.5;
+      this.controls.minDistance = 3.8;
+      this.controls.maxDistance = 8.8;
       this.controls.minPolarAngle = Math.PI * 0.18;
       this.controls.maxPolarAngle = Math.PI * 0.56;
       this.controls.update();
@@ -291,26 +356,41 @@ export class PerfumeSceneController {
     fillLight.position.set(-4.5, 2.2, 3.8);
     this.scene.add(fillLight);
 
-    this.rimLight = new THREE.DirectionalLight(this.activePerfume.visual.rimLightHex, 2.6);
+    this.rimLight = new THREE.DirectionalLight(this.activePerfume.visual.rimLightHex, 2.65);
     this.rimLight.position.set(-2.5, 3.4, -4.5);
     this.scene.add(this.rimLight);
 
-    this.backPointLight = new THREE.PointLight(this.activePerfume.visual.liquidHex, 8.5, 14, 2);
+    // Subtle champagne-gold grazing rim separating the right bevel from dark backdrops
+    this.goldRimLight = new THREE.DirectionalLight(0xffe094, 1.45);
+    this.goldRimLight.position.set(3.8, 1.5, -3.1);
+    this.scene.add(this.goldRimLight);
+
+    // Sweeping champagne-gold specular point light gliding across cap, collar & glass bevels
+    this.goldSpecLight = new THREE.PointLight(0xffe9a6, 6.2, 12, 2);
+    this.goldSpecLight.position.set(1.8, 2.6, 2.8);
+    this.scene.add(this.goldSpecLight);
+
+    this.backPointLight = new THREE.PointLight(this.activePerfume.visual.liquidHex, 8.8, 14, 2);
     this.backPointLight.position.set(0, 1.0, -2.2);
     this.scene.add(this.backPointLight);
 
     // Authentic elongated studio softbox reflections (GPU only)
     if (!this.isSoftwareGl) {
       RectAreaLightUniformsLib.init();
-      const leftStrip = new THREE.RectAreaLight(0xfff7e6, 5.5, 0.9, 4.6);
+      const leftStrip = new THREE.RectAreaLight(0xfff7e6, 5.8, 0.9, 4.6);
       leftStrip.position.set(-3.4, 2.0, 2.1);
       leftStrip.lookAt(0, 1.0, 0);
       this.scene.add(leftStrip);
 
-      const rightStrip = new THREE.RectAreaLight(0xffecd0, 4.5, 0.65, 4.4);
+      const rightStrip = new THREE.RectAreaLight(0xffe6b8, 5.0, 0.65, 4.4);
       rightStrip.position.set(3.2, 2.1, 2.4);
       rightStrip.lookAt(0, 1.0, 0);
       this.scene.add(rightStrip);
+
+      const topStrip = new THREE.RectAreaLight(0xfff3d1, 4.6, 3.2, 0.52);
+      topStrip.position.set(0, 4.6, 1.6);
+      topStrip.lookAt(0, 1.35, 0);
+      this.scene.add(topStrip);
     }
 
     // Backlight luminous radial halo plane behind the flacon
@@ -355,24 +435,30 @@ export class PerfumeSceneController {
     img.src = MIASHE_LOGO_URL;
     this.redrawLabel();
 
-    // Shared luxury materials
+    // Shared luxury materials with crisp champagne-gold specular highlights
     const goldMat = new THREE.MeshPhysicalMaterial({
-      color: 0xdcb44e,
-      metalness: 0.96,
-      roughness: 0.14,
-      anisotropy: 0.75,
-      anisotropyRotation: 0.2,
-      clearcoat: 0.6,
-      clearcoatRoughness: 0.18,
-      envMapIntensity: 1.5,
+      color: 0xe6bf5a,
+      metalness: 0.98,
+      roughness: 0.1,
+      anisotropy: 0.85,
+      anisotropyRotation: 0.25,
+      clearcoat: 0.85,
+      clearcoatRoughness: 0.1,
+      specularColor: new THREE.Color(0xfff3c8),
+      specularIntensity: 1.0,
+      envMapIntensity: 1.95,
     });
     const brushedGoldMat = new THREE.MeshPhysicalMaterial({
-      color: 0xc9a03d,
-      metalness: 0.94,
-      roughness: 0.26,
-      anisotropy: 0.9,
+      color: 0xd1a843,
+      metalness: 0.95,
+      roughness: 0.21,
+      anisotropy: 0.92,
       anisotropyRotation: Math.PI * 0.5,
-      envMapIntensity: 1.35,
+      clearcoat: 0.45,
+      clearcoatRoughness: 0.22,
+      specularColor: new THREE.Color(0xffeaa8),
+      specularIntensity: 0.95,
+      envMapIntensity: 1.7,
     });
     const crimsonEnamelMat = new THREE.MeshPhysicalMaterial({
       color: 0x9b1818,
@@ -380,49 +466,62 @@ export class PerfumeSceneController {
       roughness: 0.08,
       clearcoat: 1.0,
       clearcoatRoughness: 0.04,
-      envMapIntensity: 1.4,
+      specularColor: new THREE.Color(0xffe8c0),
+      specularIntensity: 0.95,
+      envMapIntensity: 1.55,
     });
     this.liquidMat = new THREE.MeshPhysicalMaterial({
       color: new THREE.Color(this.activePerfume.visual.liquidHex),
       attenuationColor: new THREE.Color(this.activePerfume.visual.attenuationHex),
       attenuationDistance: 1.2,
-      roughness: 0.06,
+      roughness: 0.05,
       metalness: 0.02,
       transmission: this.isSoftwareGl ? 0 : 0.72,
       transparent: true,
-      opacity: this.isSoftwareGl ? 0.88 : 0.94,
+      opacity: this.isSoftwareGl ? 0.96 : 0.95,
       ior: 1.36,
       thickness: 0.9,
-      clearcoat: 0.8,
-      envMapIntensity: 1.3,
+      clearcoat: 0.95,
+      clearcoatRoughness: 0.04,
+      specularColor: new THREE.Color(0xffecc0),
+      specularIntensity: 0.9,
+      envMapIntensity: 1.65,
     });
     this.glassMat = new THREE.MeshPhysicalMaterial({
       color: 0xffffff,
-      roughness: 0.04,
+      roughness: 0.03,
       metalness: 0.0,
       transmission: this.isSoftwareGl ? 0 : 0.95,
       transparent: true,
-      opacity: this.isSoftwareGl ? 0.28 : 1.0,
+      opacity: this.isSoftwareGl ? 0.36 : 1.0,
       ior: 1.54,
       thickness: 1.45,
       attenuationColor: new THREE.Color(0xf8f3e8),
       attenuationDistance: 3.5,
       clearcoat: 1.0,
-      clearcoatRoughness: 0.03,
+      clearcoatRoughness: 0.02,
+      specularColor: new THREE.Color(0xfff5d8),
+      specularIntensity: 1.0,
+      iridescence: 0.16,
+      iridescenceIOR: 1.32,
+      iridescenceThicknessRange: [120, 380],
       depthWrite: false,
-      envMapIntensity: 1.45,
+      envMapIntensity: 1.95,
     });
     this.puntMat = new THREE.MeshPhysicalMaterial({
       color: 0xf4ece0,
-      roughness: 0.06,
+      roughness: 0.05,
       metalness: 0.0,
       transmission: this.isSoftwareGl ? 0 : 0.88,
       transparent: true,
-      opacity: this.isSoftwareGl ? 0.42 : 0.92,
+      opacity: this.isSoftwareGl ? 0.44 : 0.92,
       ior: 1.56,
       thickness: 1.8,
       clearcoat: 1.0,
-      envMapIntensity: 1.3,
+      clearcoatRoughness: 0.03,
+      specularColor: new THREE.Color(0xfff0c8),
+      specularIntensity: 1.0,
+      envMapIntensity: 1.75,
     });
     this.disposables.push(goldMat, brushedGoldMat, crimsonEnamelMat, this.liquidMat, this.glassMat, this.puntMat);
 
@@ -539,12 +638,48 @@ export class PerfumeSceneController {
     glassMesh.castShadow = true;
     this.bottleGroup.add(glassMesh);
 
+    // Subtle beveled vertical studio glass specular reflection strips
+    const stripTex = createGlassReflectionStripTexture();
+    const specStripGeo = new THREE.PlaneGeometry(0.11, 1.56);
+    this.leftGlassSpecMat = new THREE.MeshBasicMaterial({
+      map: stripTex,
+      color: 0xfff6dd,
+      transparent: true,
+      opacity: 0.28,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+    });
+    const leftGlassSpec = new THREE.Mesh(specStripGeo, this.leftGlassSpecMat);
+    leftGlassSpec.position.set(-0.56, 0.99, 0.486);
+    leftGlassSpec.renderOrder = 7;
+    this.bottleGroup.add(leftGlassSpec);
+
+    this.rightGlassSpecMat = new THREE.MeshBasicMaterial({
+      map: stripTex,
+      color: 0xffebb8,
+      transparent: true,
+      opacity: 0.19,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+    });
+    const rightGlassSpec = new THREE.Mesh(specStripGeo, this.rightGlassSpecMat);
+    rightGlassSpec.scale.x = 0.68;
+    rightGlassSpec.position.set(0.58, 0.99, 0.486);
+    rightGlassSpec.renderOrder = 7;
+    this.bottleGroup.add(rightGlassSpec);
+    this.disposables.push(stripTex, specStripGeo, this.leftGlassSpecMat, this.rightGlassSpecMat);
+
     // Part F: Front embossed gold-bordered Mia She Label
     const labelBackingGeo = new THREE.PlaneGeometry(0.96, 0.96);
     const labelBackingMat = new THREE.MeshPhysicalMaterial({
-      color: 0xd4af37,
-      metalness: 0.9,
-      roughness: 0.22,
+      color: 0xe3be58,
+      metalness: 0.96,
+      roughness: 0.14,
+      clearcoat: 0.65,
+      clearcoatRoughness: 0.14,
+      specularColor: new THREE.Color(0xfff2c2),
+      specularIntensity: 1.0,
+      envMapIntensity: 1.85,
       polygonOffset: true,
       polygonOffsetFactor: -1,
       polygonOffsetUnits: -1,
@@ -557,8 +692,9 @@ export class PerfumeSceneController {
     const labelGeo = new THREE.PlaneGeometry(0.91, 0.91);
     const labelMat = new THREE.MeshStandardMaterial({
       map: this.labelTexture,
-      roughness: 0.58,
-      metalness: 0.08,
+      roughness: 0.48,
+      metalness: 0.14,
+      envMapIntensity: 1.25,
       polygonOffset: true,
       polygonOffsetFactor: -2,
       polygonOffsetUnits: -2,
@@ -567,6 +703,25 @@ export class PerfumeSceneController {
     labelMesh.position.set(0, 1.0, 0.488);
     labelMesh.renderOrder = 6;
     this.bottleGroup.add(labelMesh);
+
+    // Subtle animated diagonal champagne-gold foil specular sweep over the label
+    this.labelSheenTex = createGoldSheenTexture();
+    const sheenGeo = new THREE.PlaneGeometry(0.91, 0.91);
+    this.labelSheenMat = new THREE.MeshBasicMaterial({
+      map: this.labelSheenTex,
+      transparent: true,
+      opacity: 0.36,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+      polygonOffset: true,
+      polygonOffsetFactor: -3,
+      polygonOffsetUnits: -3,
+    });
+    const labelSheen = new THREE.Mesh(sheenGeo, this.labelSheenMat);
+    labelSheen.position.set(0, 1.0, 0.491);
+    labelSheen.renderOrder = 8;
+    this.bottleGroup.add(labelSheen);
+    this.disposables.push(this.labelSheenTex, sheenGeo, this.labelSheenMat);
 
     // Mirror subtle gold emblem plate on back face
     const backPlateGeo = new THREE.PlaneGeometry(0.58, 0.16);
@@ -956,8 +1111,8 @@ export class PerfumeSceneController {
 
   public resetCamera() {
     if (this.controls) {
-      this.camera.position.set(0.5, 1.35, 6.4);
-      this.controls.target.set(0, 0.88, 0);
+      this.camera.position.set(0.42, 1.38, 5.45);
+      this.controls.target.set(0, 1.02, 0);
       this.controls.update();
     }
   }
@@ -1018,12 +1173,34 @@ export class PerfumeSceneController {
     (this.particleMesh.material as THREE.MeshBasicMaterial).color.lerp(_targetParticle, k);
 
     // 2. Smooth lighting mood damping
-    const keyTarget = this.targetMood === 'champagne' ? 3.1 : this.targetMood === 'velvet' ? 1.8 : 2.4;
-    const hemiTarget = this.targetMood === 'champagne' ? 1.25 : this.targetMood === 'velvet' ? 0.55 : 0.85;
-    const haloTarget = this.targetMood === 'champagne' ? 0.56 : this.targetMood === 'velvet' ? 0.52 : 0.42;
+    const keyTarget = this.targetMood === 'champagne' ? 3.2 : this.targetMood === 'velvet' ? 1.85 : 2.45;
+    const hemiTarget = this.targetMood === 'champagne' ? 1.25 : this.targetMood === 'velvet' ? 0.58 : 0.88;
+    const haloTarget = this.targetMood === 'champagne' ? 0.58 : this.targetMood === 'velvet' ? 0.54 : 0.44;
+    const goldSpecTarget = this.targetMood === 'champagne' ? 8.0 : this.targetMood === 'velvet' ? 5.6 : 6.4;
+    const goldRimTarget = this.targetMood === 'champagne' ? 1.85 : this.targetMood === 'velvet' ? 1.55 : 1.45;
     this.keyLight.intensity = THREE.MathUtils.damp(this.keyLight.intensity, keyTarget, 4, dt);
     this.hemiLight.intensity = THREE.MathUtils.damp(this.hemiLight.intensity, hemiTarget, 4, dt);
     this.haloMat.opacity = THREE.MathUtils.damp(this.haloMat.opacity, haloTarget, 4, dt);
+    this.goldSpecLight.intensity = THREE.MathUtils.damp(this.goldSpecLight.intensity, goldSpecTarget, 4, dt);
+    this.goldRimLight.intensity = THREE.MathUtils.damp(this.goldRimLight.intensity, goldRimTarget, 4, dt);
+
+    // 2b. Subtle sweeping gold specular reflection & foil glint (zero GC)
+    const specWave = elapsed * 0.55;
+    this.goldSpecLight.position.set(
+      Math.sin(specWave) * 2.15 + this.pointerX * 0.65,
+      2.25 + Math.cos(specWave * 0.7) * 0.45 - this.pointerY * 0.25,
+      2.65
+    );
+    const sheenPhase = (elapsed * 0.16) % 1.8;
+    if (sheenPhase <= 1.0) {
+      this.labelSheenTex.offset.x = -0.35 + sheenPhase * 1.1;
+      this.labelSheenMat.opacity = Math.sin(sheenPhase * Math.PI) * 0.34;
+    } else {
+      this.labelSheenMat.opacity = 0;
+    }
+    const edgeShimmer = Math.sin(elapsed * 0.85 + this.pointerX * 1.4);
+    this.leftGlassSpecMat.opacity = 0.22 + Math.max(0, edgeShimmer) * 0.14;
+    this.rightGlassSpecMat.opacity = 0.16 + Math.max(0, -edgeShimmer) * 0.14;
 
     // 3. Smooth bottle scale (50ml / 100ml / 10ml travel)
     this.currentScale = THREE.MathUtils.damp(this.currentScale, this.targetScale, 6, dt);

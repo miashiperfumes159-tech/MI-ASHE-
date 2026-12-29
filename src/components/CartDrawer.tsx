@@ -254,12 +254,11 @@ export const CartDrawer: React.FC = () => {
                         key={`${item.perfumeId}-${item.variantId}`}
                         className="flex gap-4 rounded-xl border border-[#EAE3D8] bg-white p-3.5"
                       >
-                        <div className="h-24 w-20 shrink-0 rounded-lg bg-[#F3EFE9] p-1">
+                        <div className="h-24 w-20 shrink-0 overflow-hidden rounded-lg border border-[#EAE3D8] bg-[#F5F2ED]">
                           <BottleIllustration
                             name={perfume.name}
-                            liquidHex={perfume.visual.liquidHex}
-                            attenuationHex={perfume.visual.attenuationHex}
                             volumeLabel={variant.volumeLabel}
+                            fit="cover"
                           />
                         </div>
 

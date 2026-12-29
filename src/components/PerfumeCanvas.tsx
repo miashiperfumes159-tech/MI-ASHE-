@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { PerfumeSceneController, type LightingMood } from '../three/PerfumeScene';
 import type { Perfume } from '../data/perfumes';
+import { getBottlePhotoUrl } from '../data/bottleImages';
 
 interface PerfumeCanvasProps {
   perfume: Perfume;
@@ -93,16 +94,17 @@ export const PerfumeCanvas: React.FC<PerfumeCanvasProps> = ({
 
   if (fallback) {
     return (
-      <div className={`flex flex-col items-center justify-center ${className}`}>
-        <div
-          className="relative flex h-64 w-44 items-center justify-center rounded-2xl border border-[#D4AF37]/40 shadow-2xl"
-          style={{
-            background: `linear-gradient(160deg, ${perfume.visual.liquidHex}AA 0%, ${perfume.visual.attenuationHex}DD 100%)`,
-          }}
-        >
-          <div className="w-28 rounded border border-[#D4AF37]/70 bg-[#FAF4E4] px-2 py-4 text-center text-[#1A1612]">
+      <div className={`flex flex-col items-center justify-center p-4 ${className}`}>
+        <div className="relative h-full max-h-[340px] w-full max-w-[260px] overflow-hidden rounded-2xl border border-[#D4AF37]/40 bg-[#F5F2ED] shadow-2xl">
+          <img
+            src={getBottlePhotoUrl(perfume.id)}
+            alt={`${perfume.name} by Mia She Luxury Perfumes`}
+            referrerPolicy="no-referrer"
+            className="h-full w-full object-cover object-center"
+          />
+          <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 via-black/30 to-transparent px-3 py-2.5 text-center text-[#FAF8F5]">
             <p className="font-serif text-sm font-semibold tracking-wide">{perfume.name}</p>
-            <p className="mt-1 text-[9px] uppercase tracking-[0.2em] text-[#6E5A35]">Extrait</p>
+            <p className="text-[9px] uppercase tracking-[0.2em] text-[#E5C878]">{volumeLabel} · Eau de Parfum</p>
           </div>
         </div>
       </div>

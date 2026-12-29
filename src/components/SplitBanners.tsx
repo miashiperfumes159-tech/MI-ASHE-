@@ -54,15 +54,12 @@ export const SplitBanners: React.FC = () => {
                 setCartOpen(false);
               }}
               aria-label={`Inspect ${offerScent.name}`}
-              className="relative h-40 w-32 shrink-0 transition-transform duration-300 group-hover:scale-105 cursor-pointer"
+              className="relative h-44 w-32 shrink-0 overflow-hidden rounded-lg border border-[#D9B66B]/35 bg-[#F5F2ED] shadow-xl shadow-black/40 transition-transform duration-300 group-hover:scale-105 cursor-pointer"
             >
               <BottleIllustration
                 name={offerScent.name}
-                liquidHex={offerScent.visual.liquidHex}
-                attenuationHex={offerScent.visual.attenuationHex}
-                capStyle="gold"
-                silhouette="faceted"
-                volumeLabel=""
+                silhouette="regal"
+                fit="cover"
               />
             </button>
           </div>
@@ -84,16 +81,18 @@ export const SplitBanners: React.FC = () => {
                 Explore Gifts
               </button>
             </div>
-            <div className="relative h-40 w-32 shrink-0 transition-transform duration-300 group-hover:scale-105">
+            <button
+              type="button"
+              onClick={() => setSelectedPerfume(giftScent)}
+              aria-label={`Inspect ${giftScent.name}`}
+              className="relative h-44 w-32 shrink-0 overflow-hidden rounded-lg border border-[#C9A45C]/30 bg-[#F5F2ED] shadow-lg shadow-[#3E2F20]/15 transition-transform duration-300 group-hover:scale-105 cursor-pointer"
+            >
               <BottleIllustration
                 name={giftScent.name}
-                liquidHex={giftScent.visual.liquidHex}
-                attenuationHex={giftScent.visual.attenuationHex}
-                capStyle="gold"
                 silhouette="blush"
-                volumeLabel=""
+                fit="cover"
               />
-            </div>
+            </button>
           </div>
 
           {/* Card 3: Midnight Noir Limited Edition */}
@@ -117,15 +116,12 @@ export const SplitBanners: React.FC = () => {
               type="button"
               onClick={() => setSelectedPerfume(noirScent)}
               aria-label={`Inspect ${noirScent.name}`}
-              className="relative h-40 w-32 shrink-0 transition-transform duration-300 group-hover:scale-105 cursor-pointer"
+              className="relative h-44 w-32 shrink-0 overflow-hidden rounded-lg border border-[#D9B66B]/35 bg-[#F4F2EE] shadow-xl shadow-black/45 transition-transform duration-300 group-hover:scale-105 cursor-pointer"
             >
               <BottleIllustration
                 name={noirScent.name}
-                liquidHex={noirScent.visual.liquidHex}
-                attenuationHex={noirScent.visual.attenuationHex}
-                capStyle="espresso"
                 silhouette="noir"
-                volumeLabel=""
+                fit="cover"
               />
             </button>
           </div>
