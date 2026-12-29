@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { ChevronDown, ChevronUp, RotateCcw, ShoppingBag, Star, X } from 'lucide-react';
-import { formatPrice, type BottleSizeVariant } from '../data/perfumes';
+import { ChevronDown, ChevronUp, MessageCircle, RotateCcw, ShoppingBag, Star, X } from 'lucide-react';
+import { formatPrice, getWhatsAppUrl, type BottleSizeVariant } from '../data/perfumes';
 import type { LightingMood } from '../three/PerfumeScene';
 import { PerfumeCanvas } from './PerfumeCanvas';
 import { useStore } from '../context/StoreContext';
@@ -229,6 +229,18 @@ export const ProductDetailModal: React.FC = () => {
             <ShoppingBag className="h-4 w-4" aria-hidden="true" />
             <span>Add {variant.volumeLabel} to Cart · {formatPrice(variant.priceInr, variant.priceUsd, currency)}</span>
           </button>
+
+          <a
+            href={getWhatsAppUrl(
+              `Hello Mia She, I would like to order *${selectedPerfume.name}* (${variant.volumeLabel} ${selectedPerfume.concentration}) — ${formatPrice(variant.priceInr, variant.priceUsd, currency)}.`
+            )}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mt-2.5 flex h-11 w-full items-center justify-center gap-2 rounded-full border border-[#25D366]/65 bg-[#F4FBF6] px-6 text-xs font-semibold tracking-[0.04em] text-[#125B2E] transition-colors hover:bg-[#E7F6EC]"
+          >
+            <MessageCircle className="h-4 w-4 text-[#25D366]" aria-hidden="true" />
+            <span>Order on WhatsApp</span>
+          </a>
 
           <p className="mt-2.5 text-center text-[11px] text-[#7D7265]">
             Complimentary gold gift box &amp; free shipping above {currency === 'INR' ? '₹4,999' : '$60'}.

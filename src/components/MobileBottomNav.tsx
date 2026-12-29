@@ -1,23 +1,20 @@
 import React, { useEffect, useState } from 'react';
-import { Box, Compass, Home, ShoppingBag, Store } from 'lucide-react';
-import { SCROLL_PERFUMES } from '../data/perfumes';
+import { Home, Package, ShoppingBag, Store, User } from 'lucide-react';
+import { useAuth } from '../context/AuthContext';
 import { useStore } from '../context/StoreContext';
 
-type TabKey = 'home' | 'shop' | '3d' | 'find' | 'bag';
+type TabKey = 'home' | 'shop' | 'orders' | 'account' | 'bag';
 
 export const MobileBottomNav: React.FC = () => {
-  const { cartCount, setCartOpen, setSelectedPerfume, isCartOpen, selectedPerfume } = useStore();
+  const { user, isAccountOpen, setAccountOpen } = useAuth();
+  const { cartCount, setCartOpen, isCartOpen, isOrdersOpen, setOrdersOpen, orders } = useStore();
   const [activeTab, setActiveTab] = useState<TabKey>('home');
 
   useEffect(() => {
     const onScroll = () => {
       const y = window.scrollY + 260;
-      const findEl = document.getElementById('find-scent');
       const colEl = document.getElementById('collections');
-
-      if (findEl && y >= findEl.offsetTop) {
-        setActiveTab('find');
-      } else if (colEl && y >= colEl.offsetTop) {
+      if (colEl && y >= colEl.offsetTop) {
         setActiveTab('shop');
       } else {
         setActiveTab('home');
@@ -27,7 +24,13 @@ export const MobileBottomNav: React.FC = () => {
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  const currentTab: TabKey = isCartOpen ? 'bag' : selectedPerfume ? '3d' : activeTab;
+  const currentTab: TabKey = isCartOpen
+    ? 'bag'
+    : isOrdersOpen
+    ? 'orders'
+    : isAccountOpen
+    ? 'account'
+    : activeTab;
 
   const scrollTo = (id: string, tab: TabKey) => {
     setActiveTab(tab);
@@ -71,30 +74,31 @@ export const MobileBottomNav: React.FC = () => {
           <span>Shop</span>
         </button>
 
-        <button
-          type="button"
-          onClick={() => setSelectedPerfume(SCROLL_PERFUMES[0])}
-          className={tabClass('3d')}
-        >
+        <button type="button" onClick={() => setOrdersOpen(true)} className={tabClass('orders')}>
           <span
-            className={`flex h-7 w-11 items-center justify-center rounded-full transition-colors ${
-              currentTab === '3d' ? 'bg-[#17120E] text-[#E5C878]' : 'bg-[#17120E] text-[#FAF8F5]'
+            className={`relative flex h-7 w-11 items-center justify-center rounded-full transition-colors ${
+              currentTab === 'orders' ? 'bg-[#F0E7D7] text-[#17120E]' : ''
             }`}
           >
-            <Box className="h-[18px] w-[18px]" strokeWidth={1.9} />
+            <Package className="h-[19px] w-[19px]" strokeWidth={currentTab === 'orders' ? 2.2 : 1.75} />
+            {orders.length > 0 && (
+              <span className="absolute -top-0.5 right-1.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[#17120E] px-1 text-[9px] font-bold tabular-nums text-[#E5C878]">
+                {orders.length}
+              </span>
+            )}
           </span>
-          <span className="text-[#17120E] font-semibold">3D View</span>
+          <span>Orders</span>
         </button>
 
-        <button type="button" onClick={() => scrollTo('find-scent', 'find')} className={tabClass('find')}>
+        <button type="button" onClick={() => setAccountOpen(true)} className={tabClass('account')}>
           <span
             className={`flex h-7 w-11 items-center justify-center rounded-full transition-colors ${
-              currentTab === 'find' ? 'bg-[#F0E7D7] text-[#17120E]' : ''
+              currentTab === 'account' ? 'bg-[#F0E7D7] text-[#17120E]' : ''
             }`}
           >
-            <Compass className="h-[19px] w-[19px]" strokeWidth={currentTab === 'find' ? 2.2 : 1.75} />
+            <User className="h-[19px] w-[19px]" strokeWidth={currentTab === 'account' ? 2.2 : 1.75} />
           </span>
-          <span>Match</span>
+          <span>{user ? 'Profile' : 'Account'}</span>
         </button>
 
         <button type="button" onClick={() => setCartOpen(true)} className={tabClass('bag')}>

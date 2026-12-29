@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
-import { Eye, ShoppingBag } from 'lucide-react';
-import { PERFUMES, formatPrice, type Perfume } from '../data/perfumes';
+import { Eye, MessageCircle, ShoppingBag } from 'lucide-react';
+import { PERFUMES, formatPrice, getWhatsAppUrl, type Perfume } from '../data/perfumes';
 import { BottleIllustration } from './BrandMark';
 import { useStore } from '../context/StoreContext';
 
@@ -165,6 +165,17 @@ export const ScentFinder: React.FC = () => {
                     <Eye className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>Inspect 3D</span>
                   </button>
+                  <a
+                    href={getWhatsAppUrl(
+                      `Hello Mia She, my Scent Finder match is *${match.name}* (${variant100.volumeLabel}) — ${formatPrice(variant100.priceInr, variant100.priceUsd, currency)}. I would like to book it!`
+                    )}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex h-10 items-center gap-1.5 rounded-full border border-[#25D366]/65 bg-[#F4FBF6] px-4 text-xs font-semibold text-[#125B2E] transition-colors hover:bg-[#E7F6EC]"
+                  >
+                    <MessageCircle className="h-3.5 w-3.5 text-[#25D366]" aria-hidden="true" />
+                    <span>Book on WhatsApp</span>
+                  </a>
                 </div>
               </div>
             </div>

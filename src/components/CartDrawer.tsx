@@ -1,15 +1,32 @@
 import React, { useEffect, useState } from 'react';
-import { Check, Minus, Plus, ShoppingBag, Trash2, X } from 'lucide-react';
+import {
+  Check,
+  MessageCircle,
+  Minus,
+  Plus,
+  ShoppingBag,
+  Trash2,
+  UserCheck,
+  X,
+} from 'lucide-react';
 import {
   FREE_SHIPPING_THRESHOLD_INR,
   FREE_SHIPPING_THRESHOLD_USD,
   PERFUMES,
+  WHATSAPP_DISPLAY,
   formatPrice,
+  getWhatsAppUrl,
 } from '../data/perfumes';
 import { BottleIllustration } from './BrandMark';
-import { useStore, type OrderRecord } from '../context/StoreContext';
+import { useAuth } from '../context/AuthContext';
+import {
+  useStore,
+  type OrderRecord,
+  type PaymentMethod,
+} from '../context/StoreContext';
 
 export const CartDrawer: React.FC = () => {
+  const { user, profile, signInWithGoogle, isSigningIn, authError } = useAuth();
   const {
     cart,
     isCartOpen,
@@ -25,6 +42,7 @@ export const CartDrawer: React.FC = () => {
     clearPromo,
     placeOrder,
     setOrdersOpen,
+    showToast,
   } = useStore();
 
   const [step, setStep] = useState<'bag' | 'checkout' | 'confirmed'>('bag');
@@ -37,8 +55,21 @@ export const CartDrawer: React.FC = () => {
   const [address, setAddress] = useState('');
   const [city, setCity] = useState('');
   const [postalCode, setPostalCode] = useState('');
-  const [paymentMethod, setPaymentMethod] = useState<'online-preview' | 'cod-preview'>('cod-preview');
+  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('whatsapp-booking');
   const [formError, setFormError] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+
+  // Pre-fill delivery details from signed-in Firestore profile
+  useEffect(() => {
+    if (isCartOpen && (profile || user)) {
+      setCustomerName((prev) => prev || profile?.displayName || user?.displayName || '');
+      setEmail((prev) => prev || profile?.email || user?.email || '');
+      setPhone((prev) => prev || profile?.phone || '');
+      setAddress((prev) => prev || profile?.defaultAddress || '');
+      setCity((prev) => prev || profile?.defaultCity || '');
+      setPostalCode((prev) => prev || profile?.defaultPostalCode || '');
+    }
+  }, [isCartOpen, profile, user]);
 
   useEffect(() => {
     if (!isCartOpen) {
@@ -61,24 +92,79 @@ export const CartDrawer: React.FC = () => {
   const formatMoney = (val: number) =>
     currency === 'USD' ? formatPrice(0, val, 'USD') : formatPrice(val, 0, 'INR');
 
-  const handleCheckoutSubmit = (e: React.FormEvent) => {
+  // Builds complete pre-filled WhatsApp bag booking message
+  const buildDirectBagWhatsAppUrl = () => {
+    const lines = cart
+      .map((item) => {
+        const p = PERFUMES.find((x) => x.id === item.perfumeId);
+        const v = p?.variants.find((x) => x.id === item.variantId);
+        if (!p || !v) return null;
+        const unit = currency === 'USD' ? v.priceUsd : v.priceInr;
+        return `• ${p.name} (${v.volumeLabel}) × ${item.quantity} = ${formatMoney(unit * item.quantity)}`;
+      })
+      .filter(Boolean);
+
+    const customerLines = [
+      customerName ? `Name: ${customerName}` : '',
+      phone ? `Phone: ${phone}` : '',
+      address ? `Address: ${address}${city ? `, ${city}` : ''}${postalCode ? ` ${postalCode}` : ''}` : '',
+    ].filter(Boolean);
+
+    const msg = [
+      'Hello Mia She Luxury Perfumes, I would like to *book / order* the following items directly on WhatsApp:',
+      '',
+      ...lines,
+      '',
+      `Subtotal: ${formatMoney(totals.subtotal)}`,
+      appliedPromo ? `Promo (${appliedPromo.code}): -${formatMoney(totals.discount)}` : '',
+      `Shipping: ${totals.shipping === 0 ? 'Complimentary' : formatMoney(totals.shipping)}`,
+      `*Total: ${formatMoney(totals.total)}*`,
+      ...(customerLines.length > 0 ? ['', ...customerLines] : []),
+    ]
+      .filter((line) => line !== '')
+      .join('\n');
+
+    return getWhatsAppUrl(msg);
+  };
+
+  const handleCheckoutSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!customerName.trim() || !email.includes('@') || phone.trim().length < 8 || !address.trim() || !city.trim() || !postalCode.trim()) {
+    if (!user) {
+      setFormError('Please sign in with Google to save your order and enable live tracking, or tap Book Directly on WhatsApp below.');
+      return;
+    }
+    if (
+      !customerName.trim() ||
+      !email.includes('@') ||
+      phone.trim().length < 8 ||
+      !address.trim() ||
+      !city.trim() ||
+      !postalCode.trim()
+    ) {
       setFormError('Please complete all required delivery details with a valid email and phone number.');
       return;
     }
     setFormError('');
-    const order = placeOrder({
-      customerName: customerName.trim(),
-      email: email.trim(),
-      phone: phone.trim(),
-      address: address.trim(),
-      city: city.trim(),
-      postalCode: postalCode.trim(),
-      paymentMethod,
-    });
-    setLatestOrder(order);
-    setStep('confirmed');
+    setSubmitting(true);
+    try {
+      const order = await placeOrder({
+        customerName: customerName.trim(),
+        email: email.trim(),
+        phone: phone.trim(),
+        address: address.trim(),
+        city: city.trim(),
+        postalCode: postalCode.trim(),
+        paymentMethod,
+      });
+      setLatestOrder(order);
+      setStep('confirmed');
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'Unable to place order right now.';
+      setFormError(msg);
+      showToast('Could not complete order');
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -90,7 +176,7 @@ export const CartDrawer: React.FC = () => {
       onClick={() => setCartOpen(false)}
     >
       <div
-        className="flex max-h-[90dvh] w-full flex-col overflow-hidden rounded-t-3xl bg-[#FAF8F5] text-[#1C1814] shadow-2xl sm:h-full sm:max-h-none sm:max-w-md sm:rounded-none"
+        className="flex max-h-[92dvh] w-full flex-col overflow-hidden rounded-t-3xl bg-[#FAF8F5] text-[#1C1814] shadow-2xl sm:h-full sm:max-h-none sm:max-w-md sm:rounded-none"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Mobile Android Bottom Sheet Grab Handle */}
@@ -102,7 +188,11 @@ export const CartDrawer: React.FC = () => {
         <div className="flex items-center justify-between border-b border-[#E7DFD3] bg-white px-5 py-4 sm:px-6 sm:py-5">
           <div>
             <h2 className="font-serif text-2xl font-medium text-[#1C1814]">
-              {step === 'bag' ? 'Your Shopping Bag' : step === 'checkout' ? 'Delivery & Summary' : 'Order Confirmed'}
+              {step === 'bag'
+                ? 'Your Shopping Bag'
+                : step === 'checkout'
+                ? 'Checkout & Booking'
+                : 'Order Confirmed'}
             </h2>
             {step === 'bag' && cart.length > 0 && (
               <p className="mt-0.5 text-xs text-[#665E54] tabular-nums">
@@ -125,12 +215,15 @@ export const CartDrawer: React.FC = () => {
         {/* Free Shipping Bar */}
         {step === 'bag' && cart.length > 0 && (
           <div className="h-1 w-full bg-[#E8E0D4]">
-            <div className="h-full bg-[#C9A45C] transition-all duration-300" style={{ width: `${progressPct}%` }} />
+            <div
+              className="h-full bg-[#C9A45C] transition-all duration-300"
+              style={{ width: `${progressPct}%` }}
+            />
           </div>
         )}
 
         {/* Body */}
-        <div className="custom-scrollbar flex-1 overflow-y-auto px-6 py-5">
+        <div className="custom-scrollbar flex-1 overflow-y-auto px-5 py-5 sm:px-6">
           {step === 'bag' && (
             <>
               {cart.length === 0 ? (
@@ -138,7 +231,7 @@ export const CartDrawer: React.FC = () => {
                   <ShoppingBag className="h-10 w-10 text-[#C9A45C]" aria-hidden="true" />
                   <p className="mt-4 font-serif text-2xl text-[#1C1814]">Your bag is empty</p>
                   <p className="mt-2 max-w-xs text-sm text-[#665E54]">
-                    Explore our handcrafted Eau de Parfum collection to begin your Mia She wardrobe.
+                    Explore our handcrafted Eau de Parfum collection or book directly via WhatsApp concierge.
                   </p>
                   <button
                     type="button"
@@ -269,12 +362,37 @@ export const CartDrawer: React.FC = () => {
 
           {step === 'checkout' && (
             <form id="checkout-form" onSubmit={handleCheckoutSubmit} className="space-y-4">
-              <div className="rounded-lg border border-[#E5DAC8] bg-[#F4EFE6] px-3.5 py-2.5 text-xs leading-relaxed text-[#574E45]">
-                Preview order flow stored locally in this browser. Live Razorpay payment processing and database sync can be connected next.
-              </div>
+              {!user ? (
+                <div className="rounded-xl border border-[#C9A45C]/50 bg-[#F4EEE1] p-4 text-center">
+                  <p className="text-xs font-semibold text-[#1C1814]">
+                    Sign in to save your order &amp; track delivery live
+                  </p>
+                  <p className="mt-1 text-[11px] text-[#574E45]">
+                    Create your Mia She account in one tap—or book immediately via WhatsApp below without signing in.
+                  </p>
+                  <button
+                    type="button"
+                    disabled={isSigningIn}
+                    onClick={signInWithGoogle}
+                    className="mt-3 inline-flex h-10 items-center justify-center rounded-full bg-[#17120E] px-5 text-xs font-semibold text-[#FAF8F5] hover:bg-[#33261C] disabled:opacity-60 cursor-pointer"
+                  >
+                    {isSigningIn ? 'Signing in...' : 'Continue with Google'}
+                  </button>
+                  {authError && <p className="mt-2 text-[11px] text-[#9B1C1C]">{authError}</p>}
+                </div>
+              ) : (
+                <div className="flex items-center gap-2 rounded-xl border border-[#DCEAD9] bg-[#F2F8F3] px-3.5 py-2.5 text-xs text-[#1B512A]">
+                  <UserCheck className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  <span className="truncate">
+                    Signed in as <strong>{user.email}</strong> · Live tracking enabled
+                  </span>
+                </div>
+              )}
 
               <div>
-                <label className="block text-[11px] font-semibold uppercase tracking-[0.1em] text-[#574E45]">Full Name</label>
+                <label className="block text-[11px] font-semibold uppercase tracking-[0.1em] text-[#574E45]">
+                  Full Name
+                </label>
                 <input
                   required
                   value={customerName}
@@ -286,7 +404,9 @@ export const CartDrawer: React.FC = () => {
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-[11px] font-semibold uppercase tracking-[0.1em] text-[#574E45]">Email</label>
+                  <label className="block text-[11px] font-semibold uppercase tracking-[0.1em] text-[#574E45]">
+                    Email
+                  </label>
                   <input
                     required
                     type="email"
@@ -297,7 +417,9 @@ export const CartDrawer: React.FC = () => {
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-semibold uppercase tracking-[0.1em] text-[#574E45]">Phone</label>
+                  <label className="block text-[11px] font-semibold uppercase tracking-[0.1em] text-[#574E45]">
+                    WhatsApp / Phone
+                  </label>
                   <input
                     required
                     type="tel"
@@ -310,7 +432,9 @@ export const CartDrawer: React.FC = () => {
               </div>
 
               <div>
-                <label className="block text-[11px] font-semibold uppercase tracking-[0.1em] text-[#574E45]">Street Address</label>
+                <label className="block text-[11px] font-semibold uppercase tracking-[0.1em] text-[#574E45]">
+                  Street Address
+                </label>
                 <input
                   required
                   value={address}
@@ -322,7 +446,9 @@ export const CartDrawer: React.FC = () => {
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-[11px] font-semibold uppercase tracking-[0.1em] text-[#574E45]">City</label>
+                  <label className="block text-[11px] font-semibold uppercase tracking-[0.1em] text-[#574E45]">
+                    City
+                  </label>
                   <input
                     required
                     value={city}
@@ -332,7 +458,9 @@ export const CartDrawer: React.FC = () => {
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-semibold uppercase tracking-[0.1em] text-[#574E45]">Postal / PIN</label>
+                  <label className="block text-[11px] font-semibold uppercase tracking-[0.1em] text-[#574E45]">
+                    Postal / PIN
+                  </label>
                   <input
                     required
                     value={postalCode}
@@ -344,11 +472,19 @@ export const CartDrawer: React.FC = () => {
               </div>
 
               <div className="pt-1">
-                <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.1em] text-[#574E45]">Payment Preference</p>
+                <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.1em] text-[#574E45]">
+                  Booking &amp; Payment Method
+                </p>
                 <div className="space-y-2">
                   {[
-                    { id: 'cod-preview' as const, label: 'Cash on Delivery (Preview)' },
-                    { id: 'online-preview' as const, label: 'Online Payment — UPI / Card (Preview)' },
+                    {
+                      id: 'whatsapp-booking' as const,
+                      label: 'Book & Confirm via WhatsApp / UPI Concierge',
+                    },
+                    {
+                      id: 'cod' as const,
+                      label: 'Cash on Delivery',
+                    },
                   ].map((pm) => (
                     <button
                       key={pm.id}
@@ -380,19 +516,19 @@ export const CartDrawer: React.FC = () => {
                 Thank you, {latestOrder.customerName.split(' ')[0]}
               </h3>
               <p className="mt-1.5 text-xs font-semibold tracking-[0.14em] text-[#9E792C] uppercase tabular-nums">
-                Order {latestOrder.id} · Confirmed
+                Order {latestOrder.orderNumber} · Confirmed
               </p>
               <p className="mt-2.5 text-sm text-[#665E54]">
-                Your receipt has been saved to your local order history.
+                Saved to your account for live tracking. Send your receipt on WhatsApp for priority dispatch!
               </p>
 
               <div className="mt-6 rounded-xl border border-[#EAE3D8] bg-white p-4 text-left text-xs space-y-2">
-                {latestOrder.items.map((it, i) => (
+                {(latestOrder.items ?? []).map((it, i) => (
                   <div key={i} className="flex justify-between text-[#4B443D]">
                     <span>
                       {it.name} ({it.volumeLabel}) × {it.quantity}
                     </span>
-                    <span className="tabular-nums font-medium">{formatMoney(it.unitPrice * it.quantity)}</span>
+                    <span className="tabular-nums font-medium">{formatMoney(it.lineTotal)}</span>
                   </div>
                 ))}
                 <div className="flex justify-between border-t border-[#EAE3D8] pt-2 font-bold text-[#1C1814]">
@@ -401,15 +537,33 @@ export const CartDrawer: React.FC = () => {
                 </div>
               </div>
 
+              <a
+                href={getWhatsAppUrl(
+                  `Hello Mia She, I just booked order *${latestOrder.orderNumber}*:\n${(latestOrder.items ?? [])
+                    .map((it) => `• ${it.name} (${it.volumeLabel}) × ${it.quantity}`)
+                    .join('\n')}\nTotal: ${formatMoney(latestOrder.total)}\nPayment: ${
+                    latestOrder.paymentMethod === 'whatsapp-booking'
+                      ? 'WhatsApp / UPI Concierge'
+                      : 'Cash on Delivery'
+                  }\nName: ${latestOrder.customerName}\nPhone: ${latestOrder.phone}\nAddress: ${latestOrder.address}, ${latestOrder.city} ${latestOrder.postalCode}`
+                )}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-5 flex h-11 w-full items-center justify-center gap-2 rounded-full bg-[#25D366] text-xs font-semibold text-white transition-colors hover:bg-[#1FB858]"
+              >
+                <MessageCircle className="h-4 w-4" aria-hidden="true" />
+                <span>Confirm &amp; Send on WhatsApp</span>
+              </a>
+
               <button
                 type="button"
                 onClick={() => {
                   setCartOpen(false);
                   setOrdersOpen(true);
                 }}
-                className="mt-6 h-11 w-full rounded-full bg-[#17120E] text-xs font-semibold text-[#FAF8F5] hover:bg-[#33261C] cursor-pointer"
+                className="mt-2.5 h-11 w-full rounded-full bg-[#17120E] text-xs font-semibold text-[#FAF8F5] hover:bg-[#33261C] cursor-pointer"
               >
-                View Order History
+                Track My Order Live
               </button>
             </div>
           )}
@@ -448,29 +602,52 @@ export const CartDrawer: React.FC = () => {
             </div>
 
             {step === 'bag' ? (
-              <button
-                type="button"
-                onClick={() => setStep('checkout')}
-                className="mt-4 flex h-11 w-full items-center justify-center rounded-full bg-[#17120E] text-xs font-semibold text-[#FAF8F5] transition-colors hover:bg-[#33261C] cursor-pointer"
-              >
-                Proceed to Checkout
-              </button>
-            ) : (
-              <div className="mt-4 flex gap-2.5">
+              <div className="mt-4 space-y-2">
                 <button
                   type="button"
-                  onClick={() => setStep('bag')}
-                  className="h-11 rounded-full border border-[#CFC6B8] px-5 text-xs font-medium text-[#1C1814] hover:border-[#17120E] cursor-pointer"
+                  onClick={() => setStep('checkout')}
+                  className="flex h-11 w-full items-center justify-center rounded-full bg-[#17120E] text-xs font-semibold text-[#FAF8F5] transition-colors hover:bg-[#33261C] cursor-pointer"
                 >
-                  Back
+                  Checkout &amp; Track Online
                 </button>
-                <button
-                  type="submit"
-                  form="checkout-form"
-                  className="h-11 flex-1 rounded-full bg-[#17120E] text-xs font-semibold text-[#FAF8F5] hover:bg-[#33261C] cursor-pointer"
+                <a
+                  href={buildDirectBagWhatsAppUrl()}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex h-10 w-full items-center justify-center gap-2 rounded-full border border-[#25D366]/65 bg-[#F4FBF6] text-xs font-semibold text-[#125B2E] transition-colors hover:bg-[#E7F6EC]"
                 >
-                  Place Order ({formatMoney(totals.total)})
-                </button>
+                  <MessageCircle className="h-4 w-4 text-[#25D366]" aria-hidden="true" />
+                  <span>Book Directly on WhatsApp</span>
+                </a>
+              </div>
+            ) : (
+              <div className="mt-4 space-y-2">
+                <div className="flex gap-2.5">
+                  <button
+                    type="button"
+                    onClick={() => setStep('bag')}
+                    className="h-11 rounded-full border border-[#CFC6B8] px-5 text-xs font-medium text-[#1C1814] hover:border-[#17120E] cursor-pointer"
+                  >
+                    Back
+                  </button>
+                  <button
+                    type="submit"
+                    form="checkout-form"
+                    disabled={submitting || !user}
+                    className="h-11 flex-1 rounded-full bg-[#17120E] text-xs font-semibold text-[#FAF8F5] hover:bg-[#33261C] disabled:opacity-55 cursor-pointer"
+                  >
+                    {submitting ? 'Placing Order...' : `Place Order (${formatMoney(totals.total)})`}
+                  </button>
+                </div>
+                <a
+                  href={buildDirectBagWhatsAppUrl()}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex h-10 w-full items-center justify-center gap-1.5 rounded-full border border-[#25D366]/65 bg-[#F4FBF6] text-[11px] font-semibold text-[#125B2E] hover:bg-[#E7F6EC]"
+                >
+                  <MessageCircle className="h-3.5 w-3.5 text-[#25D366]" aria-hidden="true" />
+                  <span>Or Book Directly on WhatsApp ({WHATSAPP_DISPLAY})</span>
+                </a>
               </div>
             )}
           </div>

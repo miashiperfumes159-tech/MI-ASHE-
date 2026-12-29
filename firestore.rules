@@ -1,0 +1,442 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ------------------------------------------------------------------
+    // Global Hardened Primitives
+    // ------------------------------------------------------------------
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isOwner(userId) {
+      return isVerified() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isVerified() && (
+        request.auth.token.email == 'miashiperfumes159@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidString(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isValidOptionalString(data, key, maxLen) {
+      return !(key in data) || (data[key] is string && data[key].size() <= maxLen);
+    }
+
+    // ------------------------------------------------------------------
+    // Entity Validation Blueprints (called on BOTH create and update)
+    // ------------------------------------------------------------------
+    function isValidUserProfile(data) {
+      return data.keys().hasAll(['uid', 'displayName', 'email', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly([
+          'uid',
+          'displayName',
+          'email',
+          'photoURL',
+          'phone',
+          'defaultAddress',
+          'defaultCity',
+          'defaultPostalCode',
+          'createdAt',
+          'updatedAt'
+        ])
+        && isValidId(data.uid)
+        && isValidString(data.displayName, 1, 120)
+        && isValidString(data.email, 3, 160)
+        && isValidOptionalString(data, 'photoURL', 500)
+        && isValidOptionalString(data, 'phone', 24)
+        && isValidOptionalString(data, 'defaultAddress', 260)
+        && isValidOptionalString(data, 'defaultCity', 80)
+        && isValidOptionalString(data, 'defaultPostalCode', 20)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidCartItem(data) {
+      return data.keys().hasAll(['userId', 'perfumeId', 'variantId', 'quantity', 'updatedAt'])
+        && data.keys().hasOnly(['userId', 'perfumeId', 'variantId', 'quantity', 'updatedAt'])
+        && isValidId(data.userId)
+        && isValidId(data.perfumeId)
+        && data.perfumeId.size() <= 64
+        && data.variantId in ['30ml', '50ml', '100ml']
+        && data.quantity is int
+        && data.quantity >= 1
+        && data.quantity <= 20
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidOrderStatus(status) {
+      return status in ['Confirmed', 'Packing', 'Shipped', 'Out for Delivery', 'Delivered', 'Cancelled'];
+    }
+
+    function isValidPaymentStatus(paymentStatus) {
+      return paymentStatus in ['Pending', 'Awaiting WhatsApp Confirmation', 'Paid'];
+    }
+
+    function isValidOrder(data) {
+      return data.keys().hasAll([
+          'orderNumber',
+          'userId',
+          'customerName',
+          'email',
+          'phone',
+          'address',
+          'city',
+          'postalCode',
+          'paymentMethod',
+          'paymentStatus',
+          'status',
+          'trackingNote',
+          'courierName',
+          'trackingCode',
+          'currency',
+          'promoCode',
+          'itemsCount',
+          'subtotal',
+          'discount',
+          'shipping',
+          'tax',
+          'total',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'orderNumber',
+          'userId',
+          'customerName',
+          'email',
+          'phone',
+          'address',
+          'city',
+          'postalCode',
+          'paymentMethod',
+          'paymentStatus',
+          'status',
+          'trackingNote',
+          'courierName',
+          'trackingCode',
+          'currency',
+          'promoCode',
+          'itemsCount',
+          'subtotal',
+          'discount',
+          'shipping',
+          'tax',
+          'total',
+          'createdAt',
+          'updatedAt'
+        ])
+        && isValidId(data.orderNumber)
+        && data.orderNumber.size() >= 4
+        && data.orderNumber.size() <= 32
+        && isValidId(data.userId)
+        && isValidString(data.customerName, 2, 120)
+        && isValidString(data.email, 3, 160)
+        && isValidString(data.phone, 8, 24)
+        && isValidString(data.address, 4, 260)
+        && isValidString(data.city, 2, 80)
+        && isValidString(data.postalCode, 3, 20)
+        && data.paymentMethod in ['cod', 'whatsapp-booking']
+        && isValidPaymentStatus(data.paymentStatus)
+        && isValidOrderStatus(data.status)
+        && isValidString(data.trackingNote, 0, 240)
+        && isValidString(data.courierName, 0, 80)
+        && isValidString(data.trackingCode, 0, 60)
+        && data.currency in ['INR', 'USD']
+        && isValidString(data.promoCode, 0, 32)
+        && data.itemsCount is int
+        && data.itemsCount >= 1
+        && data.itemsCount <= 100
+        && data.subtotal is number && data.subtotal >= 0 && data.subtotal <= 5000000
+        && data.discount is number && data.discount >= 0 && data.discount <= 5000000
+        && data.shipping is number && data.shipping >= 0 && data.shipping <= 50000
+        && data.tax is number && data.tax >= 0 && data.tax <= 2000000
+        && data.total is number && data.total >= 0 && data.total <= 5000000
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidOrderItem(data) {
+      return data.keys().hasAll([
+          'orderId',
+          'userId',
+          'perfumeId',
+          'variantId',
+          'name',
+          'volumeLabel',
+          'quantity',
+          'unitPrice',
+          'lineTotal',
+          'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'orderId',
+          'userId',
+          'perfumeId',
+          'variantId',
+          'name',
+          'volumeLabel',
+          'quantity',
+          'unitPrice',
+          'lineTotal',
+          'createdAt'
+        ])
+        && isValidId(data.orderId)
+        && isValidId(data.userId)
+        && isValidId(data.perfumeId)
+        && data.perfumeId.size() <= 64
+        && data.variantId in ['30ml', '50ml', '100ml']
+        && isValidString(data.name, 1, 120)
+        && isValidString(data.volumeLabel, 1, 32)
+        && data.quantity is int && data.quantity >= 1 && data.quantity <= 20
+        && data.unitPrice is number && data.unitPrice >= 0 && data.unitPrice <= 500000
+        && data.lineTotal is number && data.lineTotal >= 0 && data.lineTotal <= 5000000
+        && data.createdAt is timestamp;
+    }
+
+    function isValidOrderEvent(data) {
+      return data.keys().hasAll(['orderId', 'userId', 'status', 'note', 'actorEmail', 'createdAt'])
+        && data.keys().hasOnly(['orderId', 'userId', 'status', 'note', 'actorEmail', 'createdAt'])
+        && isValidId(data.orderId)
+        && isValidId(data.userId)
+        && isValidOrderStatus(data.status)
+        && isValidString(data.note, 1, 240)
+        && isValidString(data.actorEmail, 3, 160)
+        && data.createdAt is timestamp;
+    }
+
+    // ------------------------------------------------------------------
+    // Admin Allowlist (server-managed only)
+    // ------------------------------------------------------------------
+    match /admins/{adminId} {
+      allow get: if isValidId(adminId) && isVerified() && (request.auth.uid == adminId || isAdmin());
+      allow list: if false;
+      allow create, update, delete: if false;
+    }
+
+    // ------------------------------------------------------------------
+    // Users (PII isolated to owner & admin)
+    // ------------------------------------------------------------------
+    match /users/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isAdmin();
+
+      allow create: if isVerified()
+        && isValidId(userId)
+        && isValidUserProfile(incoming())
+        && incoming().uid == request.auth.uid
+        && userId == request.auth.uid
+        && incoming().email == request.auth.token.email
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerified()
+        && isValidId(userId)
+        && isValidUserProfile(incoming())
+        && incoming().uid == existing().uid
+        && incoming().email == existing().email
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          isOwner(userId) &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'displayName',
+            'photoURL',
+            'phone',
+            'defaultAddress',
+            'defaultCity',
+            'defaultPostalCode',
+            'updatedAt'
+          ])
+        );
+
+      allow delete: if false;
+
+      // Synced Shopping Bag Subcollection (Master Gate checks parent user doc)
+      match /cart/{itemId} {
+        allow get: if isValidId(userId) && isValidId(itemId) && isOwner(userId);
+        allow list: if isOwner(userId) && resource.data.userId == request.auth.uid;
+
+        allow create: if isVerified()
+          && isValidId(userId)
+          && isValidId(itemId)
+          && isValidCartItem(incoming())
+          && incoming().userId == request.auth.uid
+          && userId == request.auth.uid
+          && incoming().updatedAt == request.time
+          && exists(/databases/$(database)/documents/users/$(userId));
+
+        allow update: if isVerified()
+          && isValidId(userId)
+          && isValidId(itemId)
+          && isValidCartItem(incoming())
+          && incoming().userId == existing().userId
+          && incoming().perfumeId == existing().perfumeId
+          && incoming().variantId == existing().variantId
+          && incoming().updatedAt == request.time
+          && isOwner(userId)
+          && incoming().diff(existing()).affectedKeys().hasOnly(['quantity', 'updatedAt'])
+          && exists(/databases/$(database)/documents/users/$(userId));
+
+        allow delete: if isValidId(userId) && isValidId(itemId) && isOwner(userId);
+      }
+    }
+
+    // ------------------------------------------------------------------
+    // Orders & Live Tracking Subcollections
+    // ------------------------------------------------------------------
+    match /orders/{orderId} {
+      allow get: if isValidId(orderId) && isVerified() && (existing().userId == request.auth.uid || isAdmin());
+      allow list: if isVerified() && (resource.data.userId == request.auth.uid || isAdmin());
+
+      allow create: if isVerified()
+        && isValidId(orderId)
+        && isValidOrder(incoming())
+        && incoming().userId == request.auth.uid
+        && incoming().status == 'Confirmed'
+        && (
+          (incoming().paymentMethod == 'cod' && incoming().paymentStatus == 'Pending') ||
+          (incoming().paymentMethod == 'whatsapp-booking' && incoming().paymentStatus == 'Awaiting WhatsApp Confirmation')
+        )
+        && incoming().courierName == ''
+        && incoming().trackingCode == ''
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerified()
+        && isValidId(orderId)
+        && isValidOrder(incoming())
+        && incoming().orderNumber == existing().orderNumber
+        && incoming().userId == existing().userId
+        && incoming().currency == existing().currency
+        && incoming().itemsCount == existing().itemsCount
+        && incoming().subtotal == existing().subtotal
+        && incoming().discount == existing().discount
+        && incoming().shipping == existing().shipping
+        && incoming().tax == existing().tax
+        && incoming().total == existing().total
+        && incoming().promoCode == existing().promoCode
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          // Tier 1: Verified Store Admin can update fulfillment & tracking state
+          (isAdmin() &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'status',
+              'paymentStatus',
+              'courierName',
+              'trackingCode',
+              'trackingNote',
+              'updatedAt'
+            ])
+          ) ||
+          // Tier 2: Order owner can ONLY cancel while status is still 'Confirmed'
+          (existing().userId == request.auth.uid
+            && existing().status == 'Confirmed'
+            && incoming().status == 'Cancelled'
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'status',
+              'trackingNote',
+              'updatedAt'
+            ])
+          )
+        );
+
+      allow delete: if false;
+
+      // Order Line Items (immutable; atomic Master Gate via getAfter / get)
+      match /items/{itemId} {
+        allow get: if isValidId(orderId)
+          && isValidId(itemId)
+          && isVerified()
+          && (
+            get(/databases/$(database)/documents/orders/$(orderId)).data.userId == request.auth.uid ||
+            isAdmin()
+          );
+
+        allow list: if isVerified()
+          && (
+            resource.data.userId == request.auth.uid ||
+            isAdmin()
+          );
+
+        allow create: if isVerified()
+          && isValidId(orderId)
+          && isValidId(itemId)
+          && isValidOrderItem(incoming())
+          && incoming().orderId == orderId
+          && incoming().userId == request.auth.uid
+          && incoming().createdAt == request.time
+          && getAfter(/databases/$(database)/documents/orders/$(orderId)).data.userId == request.auth.uid;
+
+        allow update, delete: if false;
+      }
+
+      // Order Tracking Timeline Events (immutable append-only log, atomically synced to order status)
+      match /events/{eventId} {
+        allow get: if isValidId(orderId)
+          && isValidId(eventId)
+          && isVerified()
+          && (
+            get(/databases/$(database)/documents/orders/$(orderId)).data.userId == request.auth.uid ||
+            isAdmin()
+          );
+
+        allow list: if isVerified()
+          && (
+            resource.data.userId == request.auth.uid ||
+            isAdmin()
+          );
+
+        allow create: if isVerified()
+          && isValidId(orderId)
+          && isValidId(eventId)
+          && isValidOrderEvent(incoming())
+          && incoming().orderId == orderId
+          && incoming().actorEmail == request.auth.token.email
+          && incoming().createdAt == request.time
+          && (
+            // Owner creates initial Confirmed or Cancelled event atomically synced with order status
+            (incoming().userId == request.auth.uid
+              && incoming().status in ['Confirmed', 'Cancelled']
+              && getAfter(/databases/$(database)/documents/orders/$(orderId)).data.userId == request.auth.uid
+              && getAfter(/databases/$(database)/documents/orders/$(orderId)).data.status == incoming().status
+            ) ||
+            // Store admin appends fulfillment tracking events synced with order status
+            (isAdmin()
+              && incoming().userId == get(/databases/$(database)/documents/orders/$(orderId)).data.userId
+              && getAfter(/databases/$(database)/documents/orders/$(orderId)).data.status == incoming().status
+            )
+          );
+
+        allow update, delete: if false;
+      }
+    }
+  }
+}

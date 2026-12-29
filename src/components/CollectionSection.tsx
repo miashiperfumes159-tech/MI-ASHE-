@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
-import { ArrowRight, Heart, Search, Star } from 'lucide-react';
-import { PERFUMES, formatPrice, type ShopCategory } from '../data/perfumes';
+import { ArrowRight, Heart, MessageCircle, Search, Star } from 'lucide-react';
+import { PERFUMES, formatPrice, getWhatsAppUrl, type ShopCategory } from '../data/perfumes';
 import { BottleIllustration } from './BrandMark';
 import { useStore } from '../context/StoreContext';
 
@@ -224,15 +224,27 @@ export const CollectionSection: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => addToCart(perfume.id, v100.id, 1)}
-                        className="flex h-9 flex-1 items-center justify-center rounded-full border border-[#CFC6B8] bg-transparent px-2 text-[11px] font-medium text-[#1C1814] transition-all active:scale-95 hover:border-[#17120E] hover:bg-[#17120E] hover:text-[#FAF8F5] whitespace-nowrap cursor-pointer sm:h-10 sm:px-4 sm:text-xs"
+                        className="flex h-9 flex-1 items-center justify-center rounded-full border border-[#CFC6B8] bg-transparent px-2 text-[11px] font-medium text-[#1C1814] transition-all active:scale-95 hover:border-[#17120E] hover:bg-[#17120E] hover:text-[#FAF8F5] whitespace-nowrap cursor-pointer sm:h-10 sm:px-3.5 sm:text-xs"
                       >
                         <span className="sm:hidden">Add</span>
                         <span className="hidden sm:inline">Add to Cart</span>
                       </button>
+                      <a
+                        href={getWhatsAppUrl(
+                          `Hello Mia She, I would like to book *${perfume.name}* (${v100.volumeLabel} ${perfume.concentration}) — ${formatPrice(v100.priceInr, v100.priceUsd, currency)}.`
+                        )}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label={`Book ${perfume.name} on WhatsApp`}
+                        title="Book on WhatsApp"
+                        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#25D366]/65 bg-[#F4FBF6] text-[#125B2E] transition-all active:scale-95 hover:bg-[#25D366] hover:text-white sm:h-10 sm:w-10"
+                      >
+                        <MessageCircle className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+                      </a>
                       <button
                         type="button"
                         onClick={() => setSelectedPerfume(perfume)}
-                        className="flex h-9 items-center justify-center rounded-full border border-[#C9A45C]/60 px-2.5 text-[10px] font-semibold tracking-[0.04em] text-[#8C6920] transition-all active:scale-95 hover:bg-[#C9A45C]/15 whitespace-nowrap cursor-pointer sm:h-10 sm:px-3.5 sm:text-[11px]"
+                        className="flex h-9 items-center justify-center rounded-full border border-[#C9A45C]/60 px-2.5 text-[10px] font-semibold tracking-[0.04em] text-[#8C6920] transition-all active:scale-95 hover:bg-[#C9A45C]/15 whitespace-nowrap cursor-pointer sm:h-10 sm:px-3 sm:text-[11px]"
                       >
                         3D
                       </button>

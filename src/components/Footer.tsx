@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { ArrowRight, Clock, Mail, MapPin, Phone } from 'lucide-react';
 import { BrandMark } from './BrandMark';
+import { WHATSAPP_DISPLAY, getWhatsAppUrl } from '../data/perfumes';
 import { useStore } from '../context/StoreContext';
 
 export const Footer: React.FC = () => {
@@ -97,6 +98,16 @@ export const Footer: React.FC = () => {
               </li>
               <li><a href="#collections" className="hover:text-[#1C1814]">Shipping Policy</a></li>
               <li><a href="#find-scent" className="hover:text-[#1C1814]">Scent Consultation</a></li>
+              <li>
+                <a
+                  href={getWhatsAppUrl('Hello Mia She, I need assistance with an order or fragrance recommendation.')}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hover:text-[#1C1814]"
+                >
+                  Chat on WhatsApp
+                </a>
+              </li>
               <li><span className="text-[#8E8478]">Privilege Code: MIASHE10</span></li>
             </ul>
           </div>
@@ -121,7 +132,14 @@ export const Footer: React.FC = () => {
               </li>
               <li className="flex items-center gap-2">
                 <Phone className="h-3.5 w-3.5 shrink-0 text-[#9E792C]" aria-hidden="true" />
-                <span>By appointment · Private Concierge</span>
+                <a
+                  href={getWhatsAppUrl('Hello Mia She Luxury Perfumes, I would like to connect on WhatsApp.')}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-medium text-[#1C1814] hover:text-[#9E792C]"
+                >
+                  {WHATSAPP_DISPLAY} (WhatsApp)
+                </a>
               </li>
               <li className="flex items-center gap-2">
                 <Mail className="h-3.5 w-3.5 shrink-0 text-[#9E792C]" aria-hidden="true" />

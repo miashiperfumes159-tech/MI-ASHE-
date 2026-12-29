@@ -757,6 +757,15 @@ export const PROMO_CODES: Record<string, { discountPct: number; label: string }>
   ROYAL15: { discountPct: 15, label: '15% Collector Privilege' },
 };
 
+export const WHATSAPP_NUMBER = '918054868505';
+export const WHATSAPP_DISPLAY = '+91 8054868505';
+
+export function getWhatsAppUrl(message?: string): string {
+  const base = `https://wa.me/${WHATSAPP_NUMBER}`;
+  if (!message) return base;
+  return `${base}?text=${encodeURIComponent(message)}`;
+}
+
 export function formatPrice(amountInr: number, amountUsd: number, currency: 'INR' | 'USD'): string {
   if (currency === 'USD') {
     return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format(amountUsd);

@@ -4,6 +4,8 @@
  */
 
 import React from 'react';
+import { ErrorBoundary } from './components/ErrorBoundary';
+import { AuthProvider } from './context/AuthContext';
 import { StoreProvider, useStore } from './context/StoreContext';
 import { Navbar } from './components/Navbar';
 import { ScrollShowcase } from './components/ScrollShowcase';
@@ -18,7 +20,10 @@ import { Footer } from './components/Footer';
 import { ProductDetailModal } from './components/ProductDetailModal';
 import { CartDrawer } from './components/CartDrawer';
 import { OrdersModal } from './components/OrdersModal';
+import { AccountModal } from './components/AccountModal';
+import { AdminOrdersModal } from './components/AdminOrdersModal';
 import { MobileBottomNav } from './components/MobileBottomNav';
+import { WhatsAppButton } from './components/WhatsAppButton';
 
 const ToastBanner: React.FC = () => {
   const { toast } = useStore();
@@ -36,26 +41,33 @@ const ToastBanner: React.FC = () => {
 
 export default function App() {
   return (
-    <StoreProvider>
-      <div id="top" className="min-h-screen bg-[#FAF8F5] pb-[60px] text-[#1C1814] md:pb-0">
-        <Navbar />
-        <main>
-          <ScrollShowcase />
-          <CategoryStrip />
-          <CollectionSection />
-          <SplitBanners />
-          <CampaignBanner />
-          <AtelierSection />
-          <ScentFinder />
-          <TestimonialsSection />
-        </main>
-        <Footer />
-        <MobileBottomNav />
-        <ProductDetailModal />
-        <CartDrawer />
-        <OrdersModal />
-        <ToastBanner />
-      </div>
-    </StoreProvider>
+    <ErrorBoundary>
+      <AuthProvider>
+        <StoreProvider>
+          <div id="top" className="min-h-screen bg-[#FAF8F5] pb-[60px] text-[#1C1814] md:pb-0">
+            <Navbar />
+            <main>
+              <ScrollShowcase />
+              <CategoryStrip />
+              <CollectionSection />
+              <SplitBanners />
+              <CampaignBanner />
+              <AtelierSection />
+              <ScentFinder />
+              <TestimonialsSection />
+            </main>
+            <Footer />
+            <MobileBottomNav />
+            <WhatsAppButton />
+            <ProductDetailModal />
+            <CartDrawer />
+            <OrdersModal />
+            <AccountModal />
+            <AdminOrdersModal />
+            <ToastBanner />
+          </div>
+        </StoreProvider>
+      </AuthProvider>
+    </ErrorBoundary>
   );
 }

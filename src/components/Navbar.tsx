@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
-import { Menu, ShoppingBag, X } from 'lucide-react';
+import { Menu, Package, ShieldCheck, ShoppingBag, User, X } from 'lucide-react';
 import { BrandMark } from './BrandMark';
+import { WHATSAPP_DISPLAY, getWhatsAppUrl } from '../data/perfumes';
+import { useAuth } from '../context/AuthContext';
 import { useStore } from '../context/StoreContext';
 
 const NAV_LINKS = [
@@ -12,7 +14,8 @@ const NAV_LINKS = [
 ];
 
 export const Navbar: React.FC = () => {
-  const { cartCount, setCartOpen } = useStore();
+  const { user, profile, isAdmin, setAccountOpen } = useAuth();
+  const { cartCount, setCartOpen, orders, setOrdersOpen, setAdminOpen } = useStore();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [bannerDismissed, setBannerDismissed] = useState(false);
 
@@ -25,6 +28,15 @@ export const Navbar: React.FC = () => {
             Complimentary express shipping &amp; gold gift box above ₹4,999
             <span className="mx-2 text-[#C9A45C]" aria-hidden="true">·</span>
             <span className="text-[#E5C878]">Code: MIASHE10</span>
+            <span className="mx-2 text-[#C9A45C]" aria-hidden="true">·</span>
+            <a
+              href={getWhatsAppUrl('Hello Mia She Luxury Perfumes, I would like assistance on WhatsApp.')}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-[#F5EFE6] underline decoration-[#C9A45C]/70 underline-offset-2 hover:text-[#E5C878]"
+            >
+              WhatsApp: {WHATSAPP_DISPLAY}
+            </a>
           </p>
           <button
             type="button"
@@ -63,12 +75,55 @@ export const Navbar: React.FC = () => {
             ))}
           </nav>
 
-          {/* Zone 3: 1 Primary Action Button */}
-          <div className="flex items-center gap-2.5 shrink-0">
+          {/* Zone 3: Account, Orders, Admin & Bag */}
+          <div className="flex items-center gap-2 shrink-0">
+            {isAdmin && (
+              <button
+                type="button"
+                onClick={() => setAdminOpen(true)}
+                aria-label="Manage orders"
+                title="Store Order Console"
+                className="hidden lg:inline-flex h-10 items-center gap-1.5 rounded-full border border-[#C9A45C] bg-[#F4EEE1] px-3.5 text-xs font-semibold text-[#17120E] hover:bg-[#EAE0CB] whitespace-nowrap cursor-pointer"
+              >
+                <ShieldCheck className="h-3.5 w-3.5 text-[#9E792C]" />
+                <span>Admin</span>
+              </button>
+            )}
+
+            <button
+              type="button"
+              onClick={() => setOrdersOpen(true)}
+              aria-label="Track orders"
+              title="My Orders & Tracking"
+              className="hidden md:inline-flex h-10 items-center gap-1.5 rounded-full border border-[#DCD4C8] px-3.5 text-xs font-medium text-[#1C1814] hover:border-[#17120E] whitespace-nowrap cursor-pointer"
+            >
+              <Package className="h-3.5 w-3.5 text-[#9E792C]" />
+              <span>{orders.length > 0 ? `Orders (${orders.length})` : 'Track'}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setAccountOpen(true)}
+              aria-label={user ? 'My account' : 'Sign in'}
+              className="hidden sm:inline-flex h-10 items-center gap-2 rounded-full border border-[#DCD4C8] px-3.5 text-xs font-medium text-[#1C1814] hover:border-[#17120E] whitespace-nowrap cursor-pointer"
+            >
+              {user?.photoURL ? (
+                <img
+                  src={user.photoURL}
+                  alt={profile?.displayName || 'Account'}
+                  referrerPolicy="no-referrer"
+                  className="h-5 w-5 rounded-full object-cover"
+                />
+              ) : (
+                <User className="h-3.5 w-3.5 text-[#574E45]" />
+              )}
+              <span>{user ? (profile?.displayName?.split(' ')[0] || 'Account') : 'Sign In'}</span>
+            </button>
+
             <button
               type="button"
               onClick={() => setCartOpen(true)}
-              className="inline-flex h-10 items-center gap-2 rounded-full bg-[#17120E] px-5 text-xs font-medium tracking-[0.06em] text-[#FAF8F5] transition-colors hover:bg-[#33261C] whitespace-nowrap shrink-0 cursor-pointer"
+              className="inline-flex h-10 items-center gap-2 rounded-full bg-[#17120E] px-4 md:px-5 text-xs font-medium tracking-[0.06em] text-[#FAF8F5] transition-colors hover:bg-[#33261C] whitespace-nowrap shrink-0 cursor-pointer"
             >
               <ShoppingBag className="h-3.5 w-3.5" aria-hidden="true" />
               <span className="tabular-nums">Bag ({cartCount})</span>
@@ -104,6 +159,51 @@ export const Navbar: React.FC = () => {
                   <span className="text-xs text-[#9E792C]">→</span>
                 </a>
               ))}
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileOpen(false);
+                  setAccountOpen(true);
+                }}
+                className="flex h-11 items-center justify-between border-b border-[#EAE3D9] text-sm font-medium text-[#1C1814] cursor-pointer"
+              >
+                <span>{user ? `Account (${profile?.displayName?.split(' ')[0] || 'Signed In'})` : 'Sign In / Sign Up'}</span>
+                <span className="text-xs text-[#9E792C]">→</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileOpen(false);
+                  setOrdersOpen(true);
+                }}
+                className="flex h-11 items-center justify-between border-b border-[#EAE3D9] text-sm font-medium text-[#1C1814] cursor-pointer"
+              >
+                <span>Track Orders {orders.length > 0 ? `(${orders.length})` : ''}</span>
+                <span className="text-xs text-[#9E792C]">→</span>
+              </button>
+              {isAdmin && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMobileOpen(false);
+                    setAdminOpen(true);
+                  }}
+                  className="flex h-11 items-center justify-between border-b border-[#EAE3D9] text-sm font-semibold text-[#9E792C] cursor-pointer"
+                >
+                  <span>Store Order Console</span>
+                  <span className="text-xs">→</span>
+                </button>
+              )}
+              <a
+                href={getWhatsAppUrl('Hello Mia She Luxury Perfumes, I would like to connect on WhatsApp.')}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => setMobileOpen(false)}
+                className="flex h-11 items-center justify-between text-sm font-semibold text-[#125B2E]"
+              >
+                <span>WhatsApp ({WHATSAPP_DISPLAY})</span>
+                <span className="text-xs text-[#25D366]">↗</span>
+              </a>
             </div>
           </nav>
         )}
