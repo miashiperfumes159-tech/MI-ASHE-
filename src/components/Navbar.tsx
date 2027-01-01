@@ -33,7 +33,7 @@ export const Navbar: React.FC = () => {
         <span className="whitespace-nowrap">
           Free shipping on orders over ₹4,999
         </span>
-        <span className="hidden lg:inline text-[#D9B66B] whitespace-nowrap">
+        <span className="hidden lg:inline text-[#D4B36D] whitespace-nowrap">
           ✦ Luxury Scents, Timeless Memories ✦
         </span>
         <div className="flex items-center gap-4 shrink-0">
@@ -41,7 +41,7 @@ export const Navbar: React.FC = () => {
             href={getWhatsAppUrl('Hello Mia She Luxury Perfumes, I would like assistance on WhatsApp.')}
             target="_blank"
             rel="noopener noreferrer"
-            className="hover:text-[#D9B66B] transition-colors whitespace-nowrap"
+            className="hover:text-[#D4B36D] transition-colors whitespace-nowrap"
           >
             WhatsApp: {WHATSAPP_DISPLAY}
           </a>
@@ -62,10 +62,10 @@ export const Navbar: React.FC = () => {
           {/* Brand Logo */}
           <a
             href="#top"
-            className="inline-flex items-center whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#D9B66B]"
+            className="inline-flex items-center whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#D4B36D]"
             aria-label="Mia She Luxury Perfumes"
           >
-            <BrandMark variant="dark" heightClass="h-8 md:h-11" showSubline={false} />
+            <BrandMark variant="dark" heightClass="h-9 md:h-12" showSubline={false} />
           </a>
 
           {/* Primary Navigation Links */}
@@ -75,12 +75,12 @@ export const Navbar: React.FC = () => {
                 key={link.href}
                 href={link.href}
                 className={`group relative py-1 text-[11px] font-medium tracking-[0.14em] uppercase transition-colors whitespace-nowrap shrink-0 ${
-                  idx === 0 ? 'text-[#D9B66B]' : 'text-[#EDE6DA] hover:text-[#D9B66B]'
+                  idx === 0 ? 'text-[#D4B36D]' : 'text-[#EDE6DA] hover:text-[#D4B36D]'
                 }`}
               >
                 {link.label}
                 <span
-                  className={`absolute bottom-0 left-0 h-[1.5px] bg-[#D9B66B] transition-all duration-200 ${
+                  className={`absolute bottom-0 left-0 h-[1.5px] bg-[#D4B36D] transition-all duration-200 ${
                     idx === 0 ? 'w-full' : 'w-0 group-hover:w-full'
                   }`}
                 />
@@ -155,7 +155,7 @@ export const Navbar: React.FC = () => {
               className="relative inline-flex h-9 w-9 items-center justify-center text-[#EDE6DA] hover:text-[#D9B66B] transition-colors cursor-pointer"
             >
               <ShoppingBag className="h-[18px] w-[18px] stroke-[1.6]" aria-hidden="true" />
-              <span className="absolute -right-0.5 top-0.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[#D9B66B] px-1 text-[9px] font-bold tabular-nums text-[#0D0B09]">
+              <span className="absolute -right-0.5 top-0.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[#D4B36D] px-1 text-[9px] font-bold tabular-nums text-[#0D0B09]">
                 {cartCount}
               </span>
             </button>

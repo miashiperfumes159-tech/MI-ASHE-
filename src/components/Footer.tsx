@@ -32,8 +32,8 @@ export const Footer: React.FC = () => {
         <div className="grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-12">
           {/* Brand Column */}
           <div className="lg:col-span-3">
-            <BrandMark variant="dark" heightClass="h-14" showSubline />
-            <p className="mt-4 max-w-xs text-xs leading-relaxed text-[#A89E90]">
+            <BrandMark variant="dark" heightClass="h-24 md:h-28" showSubline />
+            <p className="mt-4 max-w-xs text-xs leading-relaxed text-[#B2A690]">
               Luxury fragrances crafted to inspire, enchant, and leave a lasting impression.
             </p>
             <div className="mt-4 space-y-2 text-xs text-[#C5BBA9]">
@@ -41,16 +41,16 @@ export const Footer: React.FC = () => {
                 href={getWhatsAppUrl('Hello Mia She Luxury Perfumes, I would like to connect on WhatsApp.')}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center gap-2 hover:text-[#D9B66B]"
+                className="flex items-center gap-2 hover:text-[#D4B36D]"
               >
-                <Phone className="h-3.5 w-3.5 text-[#D9B66B]" aria-hidden="true" />
+                <Phone className="h-3.5 w-3.5 text-[#D4B36D]" aria-hidden="true" />
                 <span>{WHATSAPP_DISPLAY} (WhatsApp)</span>
               </a>
               <a
                 href="mailto:miashiperfumes159@gmail.com"
-                className="flex items-center gap-2 hover:text-[#D9B66B]"
+                className="flex items-center gap-2 hover:text-[#D4B36D]"
               >
-                <Mail className="h-3.5 w-3.5 text-[#D9B66B]" aria-hidden="true" />
+                <Mail className="h-3.5 w-3.5 text-[#D4B36D]" aria-hidden="true" />
                 <span>miashiperfumes159@gmail.com</span>
               </a>
             </div>
@@ -142,7 +142,7 @@ export const Footer: React.FC = () => {
                 />
                 <button
                   type="submit"
-                  className="h-10 shrink-0 bg-[#D9B66B] px-4 text-[10px] font-bold tracking-[0.12em] uppercase text-[#0D0B09] transition-colors hover:bg-[#E7CA82] cursor-pointer"
+                  className="h-10 shrink-0 bg-[#D4B36D] px-4 text-[10px] font-bold tracking-[0.12em] uppercase text-[#110E0B] transition-colors hover:bg-[#E4C98C] cursor-pointer"
                 >
                   Subscribe
                 </button>

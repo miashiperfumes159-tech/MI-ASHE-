@@ -4,16 +4,16 @@
   --font-serif: "Cormorant Garamond", Georgia, "Times New Roman", serif;
   --font-sans: "Manrope", system-ui, -apple-system, sans-serif;
 
-  --color-cream: #FAF8F5;
-  --color-cream-card: #F3EFE9;
-  --color-espresso: #17120E;
-  --color-espresso-warm: #2A1E15;
-  --color-gold: #C9A45C;
-  --color-gold-deep: #9E792C;
-  --color-gold-bright: #E5C878;
-  --color-ink: #1C1814;
-  --color-ink-muted: #665E54;
-  --color-crimson: #9B1C1C;
+  --color-cream: #FBF9F4;
+  --color-cream-card: #F5F0E6;
+  --color-espresso: #15120E;
+  --color-espresso-warm: #272018;
+  --color-gold: #D4B36D;
+  --color-gold-deep: #A5843D;
+  --color-gold-bright: #E4C98C;
+  --color-ink: #1A1612;
+  --color-ink-muted: #665E52;
+  --color-crimson: #9E7C36;
 }
 
 @layer base {

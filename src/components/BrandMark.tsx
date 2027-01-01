@@ -1,5 +1,5 @@
 import React from 'react';
-import { MIASHE_LOGO_URL } from '../data/perfumes';
+import { MIASHE_LOGO_URL, MIASHE_WORDMARK_URL } from '../data/perfumes';
 import { getBottlePhotoUrl, type BottleStyleKey } from '../data/bottleImages';
 
 interface BrandMarkProps {
@@ -10,11 +10,11 @@ interface BrandMarkProps {
 }
 
 /**
- * Renders the supplied transparent Mia She logo.
- * On light ivory/white backgrounds (`variant="light"`), the full crimson lotus,
- * gold script, and black "LUXURY PERFUMES" tagline display crisply uncropped.
- * On dark obsidian/espresso backgrounds (`variant="dark"`), the black tagline is cropped
- * and replaced with optional warm champagne-gold typography.
+ * Renders the new matte champagne-gold Mia She logo (transparent PNG
+ * generated cleanly from the uploaded artwork).
+ * - Compact header usage (`showSubline={false}`): displays the pure lotus + "MIA SHE" wordmark.
+ * - Full crest usage (`showSubline={true}`): displays the complete logo including
+ *   the lotus emblem, diamond divider, "LUXURY PERFUMES", and "More Than Just a Fragrance".
  */
 export const BrandMark: React.FC<BrandMarkProps> = ({
   className = '',
@@ -22,38 +22,17 @@ export const BrandMark: React.FC<BrandMarkProps> = ({
   variant = 'light',
   showSubline = false,
 }) => {
-  if (variant === 'dark') {
-    return (
-      <span className={`inline-flex flex-col items-center justify-center leading-none ${className}`}>
-        <span className={`relative block overflow-hidden ${heightClass}`} style={{ aspectRatio: '1.78 / 1' }}>
-          <img
-            src={MIASHE_LOGO_URL}
-            alt="Mia She"
-            referrerPolicy="no-referrer"
-            className="h-full w-full object-contain object-top"
-            style={{
-              clipPath: 'inset(6% 8% 16.5% 8%)',
-              transform: 'scale(1.16)',
-              transformOrigin: 'center top',
-            }}
-          />
-        </span>
-        {showSubline && (
-          <span className="mt-1 font-sans text-[10px] font-medium tracking-[0.34em] text-[#D9B66B] uppercase whitespace-nowrap">
-            Perfumes
-          </span>
-        )}
-      </span>
-    );
-  }
+  const src = showSubline ? MIASHE_LOGO_URL : MIASHE_WORDMARK_URL;
+  const lightFilter = variant === 'light' ? 'brightness-[0.82] contrast-[1.12]' : '';
 
   return (
-    <span className={`inline-flex items-center justify-center ${className}`}>
+    <span className={`inline-flex items-center justify-center leading-none ${className}`}>
       <img
-        src={MIASHE_LOGO_URL}
-        alt="Mia She Luxury Perfumes"
+        src={src}
+        alt={showSubline ? 'Mia She Luxury Perfumes — More Than Just a Fragrance' : 'Mia She'}
         referrerPolicy="no-referrer"
-        className={`${heightClass} w-auto object-contain`}
+        className={`${heightClass} w-auto object-contain select-none ${lightFilter}`}
+        draggable={false}
       />
     </span>
   );
@@ -75,7 +54,6 @@ interface BottleShowcaseCardProps {
 /**
  * Displays the authentic high-resolution Mia She studio bottle photograph
  * matching each fragrance's distinct silhouette and glass finish.
- * Every bottle features the Mia She crimson/gold lotus logo clearly printed on its label.
  */
 export const BottleIllustration: React.FC<BottleShowcaseCardProps> = ({
   name,

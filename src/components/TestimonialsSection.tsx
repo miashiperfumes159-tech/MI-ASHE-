@@ -55,9 +55,9 @@ export const TestimonialsSection: React.FC = () => {
             What Our Customers Say
           </h2>
           <div className="mx-auto mt-2.5 flex max-w-[160px] items-center justify-center gap-2" aria-hidden="true">
-            <span className="h-px flex-1 bg-[#D8C59B]" />
-            <span className="h-1.5 w-1.5 rotate-45 border border-[#B48C3C]" />
-            <span className="h-px flex-1 bg-[#D8C59B]" />
+            <span className="h-px flex-1 bg-[#E2D1A7]" />
+            <span className="h-1.5 w-1.5 rotate-45 border border-[#D4B36D]" />
+            <span className="h-px flex-1 bg-[#E2D1A7]" />
           </div>
         </div>
 
@@ -78,16 +78,16 @@ export const TestimonialsSection: React.FC = () => {
                 className="flex min-w-[82vw] shrink-0 snap-start flex-col justify-between rounded-xl border border-[#EAE3D8] bg-white p-5 sm:min-w-[60vw] md:min-w-0 md:p-6"
               >
                 <p className="text-[13px] leading-relaxed text-[#4B443D]">
-                  <span className="mr-1 font-serif text-lg leading-none text-[#B48C3C]">“</span>
+                  <span className="mr-1 font-serif text-lg leading-none text-[#D4B36D]">“</span>
                   {t.quote}
                 </p>
                 <div className="mt-5 flex items-center gap-3">
-                  <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#1C1611] text-xs font-semibold text-[#D9B66B]">
+                  <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#15120E] text-xs font-semibold text-[#D4B36D]">
                     {t.initials}
                   </span>
                   <div>
-                    <p className="text-xs font-semibold text-[#1C1814]">{t.name}</p>
-                    <div className="mt-0.5 flex items-center gap-0.5 text-[#D99B26]" aria-label="5 out of 5 stars">
+                    <p className="text-xs font-semibold text-[#1A1612]">{t.name}</p>
+                    <div className="mt-0.5 flex items-center gap-0.5 text-[#D4B36D]" aria-label="5 out of 5 stars">
                       {Array.from({ length: 5 }).map((_, i) => (
                         <Star key={i} className="h-3 w-3 fill-current" />
                       ))}
@@ -116,7 +116,7 @@ export const TestimonialsSection: React.FC = () => {
               type="button"
               onClick={() => setStartIdx(i)}
               className={`h-1.5 rounded-full transition-all cursor-pointer ${
-                startIdx === i ? 'w-5 bg-[#B48C3C]' : 'w-1.5 bg-[#D8D0C5]'
+                startIdx === i ? 'w-5 bg-[#D4B36D]' : 'w-1.5 bg-[#DFD6C5]'
               }`}
               aria-label={`View review ${i + 1}`}
             />

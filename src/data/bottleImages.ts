@@ -1,9 +1,9 @@
-import blushImg from '../assets/images/miashe_bottle_blush_1798549363646.jpg';
-import noirImg from '../assets/images/miashe_bottle_noir_1798549361922.jpg';
-import regalImg from '../assets/images/miashe_bottle_regal_1798549364082.jpg';
-import champagneImg from '../assets/images/miashe_bottle_champagne_1798549365928.jpg';
-import azureImg from '../assets/images/miashe_bottle_azure_1798549366029.jpg';
-import velvetImg from '../assets/images/miashe_bottle_velvet_1798549366598.jpg';
+import blushImg from '../assets/images/miashe_lux_blush_1798796964983.jpg';
+import noirImg from '../assets/images/miashe_lux_noir_1798796967592.jpg';
+import regalImg from '../assets/images/miashe_lux_regal_1798796964121.jpg';
+import champagneImg from '../assets/images/miashe_lux_champagne_1798796968028.jpg';
+import azureImg from '../assets/images/miashe_lux_azure_1798796967600.jpg';
+import velvetImg from '../assets/images/miashe_lux_velvet_1798796968308.jpg';
 
 export type BottleStyleKey =
   | 'faceted'

@@ -54,16 +54,16 @@ export const CollectionSection: React.FC = () => {
       <div className="mx-auto max-w-7xl px-5 md:px-10">
         {/* Centered Editorial Heading with Gold Diamond Ornament */}
         <div className="relative text-center">
-          <p className="text-[10px] font-semibold tracking-[0.26em] text-[#B48C3C] uppercase md:text-[11px]">
+          <p className="text-[10px] font-semibold tracking-[0.26em] text-[#A5843D] uppercase md:text-[11px]">
             Best Sellers
           </p>
-          <h2 className="mt-1 font-serif text-3xl font-medium text-[#1C1814] md:text-[42px]">
+          <h2 className="mt-1 font-serif text-3xl font-medium text-[#1A1612] md:text-[42px]">
             Our Most Loved Scents
           </h2>
           <div className="mx-auto mt-2.5 flex max-w-[200px] items-center justify-center gap-2.5" aria-hidden="true">
-            <span className="h-px flex-1 bg-[#D8C59B]" />
-            <span className="h-2 w-2 rotate-45 border border-[#B48C3C]" />
-            <span className="h-px flex-1 bg-[#D8C59B]" />
+            <span className="h-px flex-1 bg-[#E2D1A7]" />
+            <span className="h-2 w-2 rotate-45 border border-[#D4B36D]" />
+            <span className="h-px flex-1 bg-[#E2D1A7]" />
           </div>
 
           <button
@@ -217,8 +217,8 @@ export const CollectionSection: React.FC = () => {
                       <span className="hidden text-[10px] text-[#8E8478] sm:inline">Incl. all taxes</span>
                     </div>
 
-                    <div className="mt-1 flex items-center gap-1 text-[11px] text-[#665E54] sm:mt-1.5 sm:gap-1.5 sm:text-xs">
-                      <span className="inline-flex items-center gap-0.5 text-[#D99B26]" aria-label={`${perfume.rating} out of 5 stars`}>
+                    <div className="mt-1 flex items-center gap-1 text-[11px] text-[#665E52] sm:mt-1.5 sm:gap-1.5 sm:text-xs">
+                      <span className="inline-flex items-center gap-0.5 text-[#D4B36D]" aria-label={`${perfume.rating} out of 5 stars`}>
                         {Array.from({ length: 5 }).map((_, i) => (
                           <Star key={i} className="h-3 w-3 fill-current sm:h-3.5 sm:w-3.5" />
                         ))}

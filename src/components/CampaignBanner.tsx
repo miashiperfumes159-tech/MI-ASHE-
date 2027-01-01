@@ -151,15 +151,15 @@ export const CampaignBanner: React.FC = () => {
       <div className="relative z-10 mx-auto flex w-full max-w-7xl flex-col items-center justify-between gap-10 px-5 text-center md:px-10 lg:flex-row lg:text-left">
         {/* Left Editorial Campaign Statement */}
         <div className="max-w-2xl">
-          <div className="inline-flex items-center gap-2 text-[11px] font-medium tracking-[0.22em] text-[#E5C878] uppercase">
+          <div className="inline-flex items-center gap-2 text-[11px] font-medium tracking-[0.22em] text-[#D4B36D] uppercase">
             <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
             <span>The Enchanted Campaign</span>
           </div>
 
-          <h2 className="mt-3 font-serif text-[clamp(2.25rem,5.2vw,4.25rem)] font-normal leading-[1.03] tracking-tight text-[#FAF8F5]">
+          <h2 className="mt-3 font-serif text-[clamp(2.25rem,5.2vw,4.25rem)] font-normal leading-[1.03] tracking-tight text-[#FBF9F4]">
             Where Enchantment
             <br />
-            Meets <span className="italic text-[#E5C878]">Pure Essence</span>
+            Meets <span className="italic text-[#D4B36D]">Pure Essence</span>
           </h2>
 
           <p className="mx-auto mt-4 max-w-lg text-sm leading-relaxed text-[#E3D9CA] md:text-[15px] lg:mx-0">
@@ -188,9 +188,9 @@ export const CampaignBanner: React.FC = () => {
 
         {/* Right Floating Framed Brand Crest & Minimal Cinema Controls */}
         <div className="flex flex-col items-center gap-5 lg:items-end">
-          <div className="flex flex-col items-center rounded-2xl border border-[#C9A45C]/35 bg-[#120D09]/68 px-8 py-7 text-center shadow-2xl">
-            <BrandMark variant="dark" heightClass="h-14 md:h-16" showSubline />
-            <div className="my-4 h-px w-24 bg-[#C9A45C]/40" />
+          <div className="flex flex-col items-center rounded-2xl border border-[#D4B36D]/40 bg-[#120F0C]/75 px-9 py-8 text-center shadow-2xl">
+            <BrandMark variant="dark" heightClass="h-24 md:h-28" showSubline />
+            <div className="my-4 h-px w-24 bg-[#D4B36D]/45" />
             <p className="font-serif text-lg italic text-[#F5EFE6]">
               13 Signature Creations
             </p>

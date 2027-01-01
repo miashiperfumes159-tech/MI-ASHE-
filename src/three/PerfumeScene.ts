@@ -1,9 +1,10 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { RectAreaLightUniformsLib } from 'three/addons/lights/RectAreaLightUniformsLib.js';
 import { MIASHE_LOGO_URL, type Perfume } from '../data/perfumes';
+import { resolveBottleStyle, type BottleStyleKey } from '../data/bottleImages';
+import { buildLuxuryBottle, type BottleMaterials, type BuiltBottleRig } from './bottleBuilders';
 
 export type LightingMood = 'obsidian' | 'champagne' | 'velvet';
 
@@ -192,9 +193,9 @@ export class PerfumeSceneController {
 
   private rootGroup: THREE.Group;
   private bottleGroup: THREE.Group;
-  private capGroup: THREE.Group;
-  private collarGroup: THREE.Group;
-  private atomizerGroup: THREE.Group;
+  private bottleMaterials!: BottleMaterials;
+  private bottleRig!: BuiltBottleRig;
+  private activeBottleStyle: BottleStyleKey;
   private liquidMat: THREE.MeshPhysicalMaterial;
   private glassMat: THREE.MeshPhysicalMaterial;
   private puntMat: THREE.MeshPhysicalMaterial;
@@ -206,9 +207,7 @@ export class PerfumeSceneController {
   private hemiLight: THREE.HemisphereLight;
   private haloMat: THREE.MeshBasicMaterial;
   private labelSheenTex: THREE.CanvasTexture;
-  private labelSheenMat: THREE.MeshBasicMaterial;
-  private leftGlassSpecMat: THREE.MeshBasicMaterial;
-  private rightGlassSpecMat: THREE.MeshBasicMaterial;
+  private stripTex: THREE.CanvasTexture;
   private plinthGroup: THREE.Group;
 
   private labelCanvas: HTMLCanvasElement;
@@ -262,6 +261,7 @@ export class PerfumeSceneController {
   constructor(opts: PerfumeSceneOptions) {
     this.container = opts.container;
     this.activePerfume = opts.initialPerfume;
+    this.activeBottleStyle = resolveBottleStyle(opts.initialPerfume.id);
     this.mode = opts.mode;
     this.isSoftwareGl = detectSoftwareGl();
 
@@ -460,15 +460,62 @@ export class PerfumeSceneController {
       specularIntensity: 0.95,
       envMapIntensity: 1.7,
     });
-    const crimsonEnamelMat = new THREE.MeshPhysicalMaterial({
-      color: 0x9b1818,
-      metalness: 0.25,
-      roughness: 0.08,
+    const pearlFinialMat = new THREE.MeshPhysicalMaterial({
+      color: 0xfaf2e2,
+      metalness: 0.12,
+      roughness: 0.12,
       clearcoat: 1.0,
       clearcoatRoughness: 0.04,
-      specularColor: new THREE.Color(0xffe8c0),
-      specularIntensity: 0.95,
-      envMapIntensity: 1.55,
+      iridescence: 0.35,
+      iridescenceIOR: 1.4,
+      iridescenceThicknessRange: [120, 420],
+      envMapIntensity: 1.85,
+    });
+    const obsidianCapMat = new THREE.MeshPhysicalMaterial({
+      color: 0x161412,
+      metalness: 0.25,
+      roughness: 0.24,
+      clearcoat: 0.55,
+      clearcoatRoughness: 0.18,
+      specularColor: new THREE.Color(0xfff0c8),
+      specularIntensity: 0.85,
+      envMapIntensity: 1.45,
+    });
+    const smokedGlassMat = new THREE.MeshPhysicalMaterial({
+      color: 0x2a241f,
+      roughness: 0.06,
+      metalness: 0.08,
+      transmission: this.isSoftwareGl ? 0 : 0.72,
+      transparent: true,
+      opacity: this.isSoftwareGl ? 0.72 : 0.94,
+      ior: 1.54,
+      thickness: 1.65,
+      attenuationColor: new THREE.Color(0x16120e),
+      attenuationDistance: 1.4,
+      clearcoat: 1.0,
+      clearcoatRoughness: 0.03,
+      specularColor: new THREE.Color(0xffe7aa),
+      specularIntensity: 1.0,
+      depthWrite: false,
+      envMapIntensity: 2.0,
+    });
+    const crystalStopperMat = new THREE.MeshPhysicalMaterial({
+      color: 0xffffff,
+      roughness: 0.02,
+      metalness: 0.04,
+      flatShading: true,
+      transmission: this.isSoftwareGl ? 0 : 0.95,
+      transparent: true,
+      opacity: this.isSoftwareGl ? 0.58 : 1.0,
+      ior: 1.72,
+      thickness: 1.2,
+      clearcoat: 1.0,
+      clearcoatRoughness: 0.01,
+      specularColor: new THREE.Color(0xffffff),
+      specularIntensity: 1.0,
+      iridescence: 0.28,
+      iridescenceIOR: 1.38,
+      envMapIntensity: 2.3,
     });
     this.liquidMat = new THREE.MeshPhysicalMaterial({
       color: new THREE.Color(this.activePerfume.visual.liquidHex),
@@ -523,7 +570,35 @@ export class PerfumeSceneController {
       specularIntensity: 1.0,
       envMapIntensity: 1.75,
     });
-    this.disposables.push(goldMat, brushedGoldMat, crimsonEnamelMat, this.liquidMat, this.glassMat, this.puntMat);
+    this.stripTex = createGlassReflectionStripTexture();
+    this.labelSheenTex = createGoldSheenTexture();
+    this.bottleMaterials = {
+      goldMat,
+      brushedGoldMat,
+      pearlFinialMat,
+      obsidianCapMat,
+      smokedGlassMat,
+      crystalStopperMat,
+      glassMat: this.glassMat,
+      puntMat: this.puntMat,
+      liquidMat: this.liquidMat,
+      labelTexture: this.labelTexture,
+      stripTex: this.stripTex,
+      labelSheenTex: this.labelSheenTex,
+    };
+    this.disposables.push(
+      goldMat,
+      brushedGoldMat,
+      pearlFinialMat,
+      obsidianCapMat,
+      smokedGlassMat,
+      crystalStopperMat,
+      this.liquidMat,
+      this.glassMat,
+      this.puntMat,
+      this.stripTex,
+      this.labelSheenTex
+    );
 
     // 1. Luxury Black Marble Plinth + Gold Bezel + Contact Shadow
     this.plinthGroup = new THREE.Group();
@@ -569,285 +644,11 @@ export class PerfumeSceneController {
     this.rootGroup.add(this.plinthGroup);
     this.disposables.push(marbleTex, marbleGeo, marbleMat, bezelGeo, lowerBezelGeo, contactGeo, contactTex, contactMat);
 
-    // 2. Composite Multi-Part Perfume Bottle (12+ parts, grounded bottom-center at y = 0.01)
+    // 2. Dynamic Composite Luxury Perfume Bottle (unique silhouette per collection style!)
     this.bottleGroup = new THREE.Group();
     this.bottleGroup.position.y = 0.01;
     this.rootGroup.add(this.bottleGroup);
-
-    // Part A: Thick recessed crystal base punt
-    const puntGeo = new RoundedBoxGeometry(1.36, 0.28, 0.84, 5, 0.08);
-    const puntMesh = new THREE.Mesh(puntGeo, this.puntMat);
-    puntMesh.position.y = 0.14;
-    puntMesh.renderOrder = 2;
-    puntMesh.castShadow = true;
-    this.bottleGroup.add(puntMesh);
-
-    // Part B: Thin gold inlay trim hugging the base punt
-    const baseBandGeo = new RoundedBoxGeometry(1.42, 0.035, 0.9, 3, 0.015);
-    const baseBand = new THREE.Mesh(baseBandGeo, brushedGoldMat);
-    baseBand.position.y = 0.025;
-    baseBand.renderOrder = 3;
-    this.bottleGroup.add(baseBand);
-
-    // Part C: Inner glowing liquid chamber
-    const liquidGeo = new RoundedBoxGeometry(1.22, 1.48, 0.7, 5, 0.1);
-    const liquidMesh = new THREE.Mesh(liquidGeo, this.liquidMat);
-    liquidMesh.position.y = 1.02;
-    liquidMesh.renderOrder = 1;
-    this.bottleGroup.add(liquidMesh);
-
-    // Liquid top meniscus gleam plate
-    const meniscusGeo = new RoundedBoxGeometry(1.2, 0.03, 0.68, 3, 0.012);
-    const meniscusMat = new THREE.MeshPhysicalMaterial({
-      color: 0xffffff,
-      roughness: 0.05,
-      metalness: 0.15,
-      transparent: true,
-      opacity: 0.35,
-      depthWrite: false,
-    });
-    const meniscusMesh = new THREE.Mesh(meniscusGeo, meniscusMat);
-    meniscusMesh.position.y = 1.76;
-    meniscusMesh.renderOrder = 2;
-    this.bottleGroup.add(meniscusMesh);
-
-    // Part D: Internal delicate crystal/gold dip-tube
-    const tubeCurve = new THREE.CatmullRomCurve3([
-      new THREE.Vector3(0, 1.98, 0),
-      new THREE.Vector3(0.01, 1.35, 0.02),
-      new THREE.Vector3(0.05, 0.55, 0.04),
-      new THREE.Vector3(0.08, 0.28, 0.05),
-    ]);
-    const tubeGeo = new THREE.TubeGeometry(tubeCurve, 24, 0.014, 10, false);
-    const tubeMat = new THREE.MeshPhysicalMaterial({
-      color: 0xfaf0d7,
-      roughness: 0.25,
-      metalness: 0.45,
-      transparent: true,
-      opacity: 0.62,
-    });
-    const tubeMesh = new THREE.Mesh(tubeGeo, tubeMat);
-    tubeMesh.renderOrder = 2;
-    this.bottleGroup.add(tubeMesh);
-
-    // Part E: Outer heavy beveled crystal flacon shell
-    const glassGeo = new RoundedBoxGeometry(1.48, 1.96, 0.96, 6, 0.16);
-    const glassMesh = new THREE.Mesh(glassGeo, this.glassMat);
-    glassMesh.position.y = 0.99;
-    glassMesh.renderOrder = 4;
-    glassMesh.castShadow = true;
-    this.bottleGroup.add(glassMesh);
-
-    // Subtle beveled vertical studio glass specular reflection strips
-    const stripTex = createGlassReflectionStripTexture();
-    const specStripGeo = new THREE.PlaneGeometry(0.11, 1.56);
-    this.leftGlassSpecMat = new THREE.MeshBasicMaterial({
-      map: stripTex,
-      color: 0xfff6dd,
-      transparent: true,
-      opacity: 0.28,
-      blending: THREE.AdditiveBlending,
-      depthWrite: false,
-    });
-    const leftGlassSpec = new THREE.Mesh(specStripGeo, this.leftGlassSpecMat);
-    leftGlassSpec.position.set(-0.56, 0.99, 0.486);
-    leftGlassSpec.renderOrder = 7;
-    this.bottleGroup.add(leftGlassSpec);
-
-    this.rightGlassSpecMat = new THREE.MeshBasicMaterial({
-      map: stripTex,
-      color: 0xffebb8,
-      transparent: true,
-      opacity: 0.19,
-      blending: THREE.AdditiveBlending,
-      depthWrite: false,
-    });
-    const rightGlassSpec = new THREE.Mesh(specStripGeo, this.rightGlassSpecMat);
-    rightGlassSpec.scale.x = 0.68;
-    rightGlassSpec.position.set(0.58, 0.99, 0.486);
-    rightGlassSpec.renderOrder = 7;
-    this.bottleGroup.add(rightGlassSpec);
-    this.disposables.push(stripTex, specStripGeo, this.leftGlassSpecMat, this.rightGlassSpecMat);
-
-    // Part F: Front embossed gold-bordered Mia She Label
-    const labelBackingGeo = new THREE.PlaneGeometry(0.96, 0.96);
-    const labelBackingMat = new THREE.MeshPhysicalMaterial({
-      color: 0xe3be58,
-      metalness: 0.96,
-      roughness: 0.14,
-      clearcoat: 0.65,
-      clearcoatRoughness: 0.14,
-      specularColor: new THREE.Color(0xfff2c2),
-      specularIntensity: 1.0,
-      envMapIntensity: 1.85,
-      polygonOffset: true,
-      polygonOffsetFactor: -1,
-      polygonOffsetUnits: -1,
-    });
-    const labelBacking = new THREE.Mesh(labelBackingGeo, labelBackingMat);
-    labelBacking.position.set(0, 1.0, 0.483);
-    labelBacking.renderOrder = 5;
-    this.bottleGroup.add(labelBacking);
-
-    const labelGeo = new THREE.PlaneGeometry(0.91, 0.91);
-    const labelMat = new THREE.MeshStandardMaterial({
-      map: this.labelTexture,
-      roughness: 0.48,
-      metalness: 0.14,
-      envMapIntensity: 1.25,
-      polygonOffset: true,
-      polygonOffsetFactor: -2,
-      polygonOffsetUnits: -2,
-    });
-    const labelMesh = new THREE.Mesh(labelGeo, labelMat);
-    labelMesh.position.set(0, 1.0, 0.488);
-    labelMesh.renderOrder = 6;
-    this.bottleGroup.add(labelMesh);
-
-    // Subtle animated diagonal champagne-gold foil specular sweep over the label
-    this.labelSheenTex = createGoldSheenTexture();
-    const sheenGeo = new THREE.PlaneGeometry(0.91, 0.91);
-    this.labelSheenMat = new THREE.MeshBasicMaterial({
-      map: this.labelSheenTex,
-      transparent: true,
-      opacity: 0.36,
-      blending: THREE.AdditiveBlending,
-      depthWrite: false,
-      polygonOffset: true,
-      polygonOffsetFactor: -3,
-      polygonOffsetUnits: -3,
-    });
-    const labelSheen = new THREE.Mesh(sheenGeo, this.labelSheenMat);
-    labelSheen.position.set(0, 1.0, 0.491);
-    labelSheen.renderOrder = 8;
-    this.bottleGroup.add(labelSheen);
-    this.disposables.push(this.labelSheenTex, sheenGeo, this.labelSheenMat);
-
-    // Mirror subtle gold emblem plate on back face
-    const backPlateGeo = new THREE.PlaneGeometry(0.58, 0.16);
-    const backPlate = new THREE.Mesh(backPlateGeo, brushedGoldMat);
-    backPlate.position.set(0, 0.42, -0.484);
-    backPlate.rotation.y = Math.PI;
-    backPlate.renderOrder = 5;
-    this.bottleGroup.add(backPlate);
-
-    // Part G: Stepped brushed-gold shoulder collar (LatheGeometry)
-    this.collarGroup = new THREE.Group();
-    const collarPoints = [
-      new THREE.Vector2(0.0, 0.0),
-      new THREE.Vector2(0.32, 0.0),
-      new THREE.Vector2(0.33, 0.04),
-      new THREE.Vector2(0.285, 0.065),
-      new THREE.Vector2(0.285, 0.13),
-      new THREE.Vector2(0.255, 0.16),
-      new THREE.Vector2(0.23, 0.25),
-      new THREE.Vector2(0.25, 0.27),
-      new THREE.Vector2(0.0, 0.27),
-    ];
-    const collarGeo = new THREE.LatheGeometry(collarPoints, 48);
-    const collarMesh = new THREE.Mesh(collarGeo, goldMat);
-    collarMesh.castShadow = true;
-    this.collarGroup.add(collarMesh);
-
-    const collarRingGeo = new THREE.TorusGeometry(0.295, 0.015, 16, 48);
-    const collarRing = new THREE.Mesh(collarRingGeo, brushedGoldMat);
-    collarRing.rotation.x = Math.PI / 2;
-    collarRing.position.y = 0.11;
-    this.collarGroup.add(collarRing);
-
-    this.collarGroup.position.y = 1.96;
-    this.bottleGroup.add(this.collarGroup);
-
-    // Part H: Precision crimped spray atomizer (visible inside Exploded View!)
-    this.atomizerGroup = new THREE.Group();
-    const atomGeo = new THREE.CylinderGeometry(0.16, 0.175, 0.22, 32);
-    const atomMesh = new THREE.Mesh(atomGeo, brushedGoldMat);
-    atomMesh.position.y = 0.11;
-    this.atomizerGroup.add(atomMesh);
-
-    const nozzleRimGeo = new THREE.CylinderGeometry(0.036, 0.036, 0.02, 18);
-    const nozzleRim = new THREE.Mesh(nozzleRimGeo, goldMat);
-    nozzleRim.rotation.x = Math.PI / 2;
-    nozzleRim.position.set(0, 0.14, 0.16);
-    this.atomizerGroup.add(nozzleRim);
-
-    const nozzleDotGeo = new THREE.CylinderGeometry(0.016, 0.016, 0.024, 14);
-    const nozzleDotMat = new THREE.MeshStandardMaterial({ color: 0x111111, roughness: 0.7 });
-    const nozzleDot = new THREE.Mesh(nozzleDotGeo, nozzleDotMat);
-    nozzleDot.rotation.x = Math.PI / 2;
-    nozzleDot.position.set(0, 0.14, 0.162);
-    this.atomizerGroup.add(nozzleDot);
-
-    this.atomizerGroup.position.y = 2.18;
-    this.bottleGroup.add(this.atomizerGroup);
-
-    // Part I: Iconic sculpted spherical gold luxury cap (echoes reference video!)
-    this.capGroup = new THREE.Group();
-    const capProfile = [
-      new THREE.Vector2(0.0, 0.0),
-      new THREE.Vector2(0.24, 0.0),
-      new THREE.Vector2(0.25, 0.05),
-      new THREE.Vector2(0.20, 0.09),
-      new THREE.Vector2(0.29, 0.17),
-      new THREE.Vector2(0.365, 0.29),
-      new THREE.Vector2(0.38, 0.39),
-      new THREE.Vector2(0.355, 0.50),
-      new THREE.Vector2(0.28, 0.61),
-      new THREE.Vector2(0.16, 0.69),
-      new THREE.Vector2(0.0, 0.72),
-    ];
-    const capGeo = new THREE.LatheGeometry(capProfile, 56);
-    const capMesh = new THREE.Mesh(capGeo, goldMat);
-    capMesh.castShadow = true;
-    this.capGroup.add(capMesh);
-
-    const capBeltGeo = new THREE.TorusGeometry(0.382, 0.014, 14, 56);
-    const capBelt = new THREE.Mesh(capBeltGeo, brushedGoldMat);
-    capBelt.rotation.x = Math.PI / 2;
-    capBelt.position.y = 0.39;
-    this.capGroup.add(capBelt);
-
-    // Signature Mia She crimson enamel teardrop cabochon on cap crown
-    const jewelGeo = new THREE.SphereGeometry(0.068, 24, 24);
-    jewelGeo.scale(1, 0.58, 1);
-    const jewelMesh = new THREE.Mesh(jewelGeo, crimsonEnamelMat);
-    jewelMesh.position.y = 0.72;
-    this.capGroup.add(jewelMesh);
-
-    const jewelBezelGeo = new THREE.TorusGeometry(0.072, 0.012, 12, 32);
-    const jewelBezel = new THREE.Mesh(jewelBezelGeo, goldMat);
-    jewelBezel.rotation.x = Math.PI / 2;
-    jewelBezel.position.y = 0.708;
-    this.capGroup.add(jewelBezel);
-
-    this.capGroup.position.y = 2.18;
-    this.bottleGroup.add(this.capGroup);
-
-    this.disposables.push(
-      puntGeo,
-      baseBandGeo,
-      liquidGeo,
-      meniscusGeo,
-      meniscusMat,
-      tubeGeo,
-      tubeMat,
-      glassGeo,
-      labelBackingGeo,
-      labelBackingMat,
-      labelGeo,
-      labelMat,
-      backPlateGeo,
-      collarGeo,
-      collarRingGeo,
-      atomGeo,
-      nozzleRimGeo,
-      nozzleDotGeo,
-      nozzleDotMat,
-      capGeo,
-      capBeltGeo,
-      jewelGeo,
-      jewelBezelGeo
-    );
+    this.mountBottleStyle(this.activeBottleStyle);
 
     // 3. Orbiting Botanical / Aromatic 3D Accents (morph per scent!)
     this.botanicalGroup = new THREE.Group();
@@ -1009,78 +810,150 @@ export class PerfumeSceneController {
     });
   }
 
+  private mountBottleStyle(style: BottleStyleKey) {
+    if (this.bottleRig) {
+      this.bottleGroup.remove(this.bottleRig.bodyGroup);
+      this.bottleRig.disposables.forEach((item) => item.dispose());
+    }
+    this.activeBottleStyle = style;
+    this.bottleRig = buildLuxuryBottle(style, this.bottleMaterials);
+    this.bottleGroup.add(this.bottleRig.bodyGroup);
+    // Sync exploded offsets immediately so switching perfumes while exploded stays seamless
+    this.bottleRig.capGroup.position.y = this.bottleRig.capBaseY + this.currentExplode * 0.92;
+    this.bottleRig.atomizerGroup.position.y = this.bottleRig.atomizerBaseY + this.currentExplode * 0.34;
+    this.bottleRig.collarGroup.position.y = this.bottleRig.collarBaseY + this.currentExplode * 0.1;
+    this.bottleRig.capGroup.rotation.y = this.currentCapSpin;
+    this.redrawLabel();
+  }
+
   private redrawLabel() {
     const ctx = this.labelCtx;
     const w = this.labelCanvas.width;
     const h = this.labelCanvas.height;
+    const theme = this.bottleRig?.labelTheme ?? 'obsidian';
+    const isIvory = theme === 'ivory';
+    const style = this.activeBottleStyle;
 
-    // Textured warm ivory/champagne label paper
-    const bgGrad = ctx.createLinearGradient(0, 0, w, h);
-    bgGrad.addColorStop(0, '#FCF8EF');
-    bgGrad.addColorStop(1, this.activePerfume.visual.labelTintHex);
-    ctx.fillStyle = bgGrad;
-    ctx.fillRect(0, 0, w, h);
-
-    // Subtle linen horizontal micro-grain
-    ctx.fillStyle = 'rgba(180, 155, 110, 0.05)';
-    for (let y = 0; y < h; y += 6) {
-      ctx.fillRect(0, y, w, 1);
+    ctx.save();
+    if (isIvory) {
+      const bgGrad = ctx.createLinearGradient(0, 0, w, h);
+      bgGrad.addColorStop(0, '#FBF8F1');
+      bgGrad.addColorStop(0.5, '#F5EFE3');
+      bgGrad.addColorStop(1, '#EFE7D7');
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, w, h);
+      ctx.fillStyle = 'rgba(138, 108, 48, 0.03)';
+      for (let y = 0; y < h; y += 5) ctx.fillRect(0, y, w, 1);
+    } else {
+      const bgGrad = ctx.createLinearGradient(0, 0, w, h);
+      bgGrad.addColorStop(0, '#1B1712');
+      bgGrad.addColorStop(0.5, '#120F0C');
+      bgGrad.addColorStop(1, '#1E1913');
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, w, h);
+      ctx.fillStyle = 'rgba(212, 179, 109, 0.04)';
+      for (let y = 0; y < h; y += 6) ctx.fillRect(0, y, w, 1);
     }
 
-    // Double gold hairline border
-    ctx.strokeStyle = '#C9A45C';
-    ctx.lineWidth = 4;
-    ctx.strokeRect(18, 18, w - 36, h - 36);
-    ctx.strokeStyle = 'rgba(176, 136, 50, 0.55)';
-    ctx.lineWidth = 1.5;
-    ctx.strokeRect(28, 28, w - 56, h - 56);
-
-    // Real Mia She Logo (prominent upper two-thirds)
-    if (this.logoLoaded && this.logoImg) {
-      const targetW = 365;
-      const targetH = (this.logoImg.height / this.logoImg.width) * targetW;
-      ctx.drawImage(this.logoImg, (w - targetW) / 2, 42, targetW, targetH);
+    // Subtle double border matching label silhouette
+    const goldStroke = isIvory ? '#B68F40' : '#D4B36D';
+    const goldSoft = isIvory ? 'rgba(182, 143, 64, 0.5)' : 'rgba(212, 179, 109, 0.48)';
+    if (style === 'blush') {
+      // Circular medallion border
+      ctx.strokeStyle = goldStroke;
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.arc(w / 2, h / 2, w / 2 - 22, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.strokeStyle = goldSoft;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.arc(w / 2, h / 2, w / 2 - 34, 0, Math.PI * 2);
+      ctx.stroke();
+    } else if (style === 'champagne') {
+      // Wrap-around horizontal double gold top & bottom rules
+      ctx.strokeStyle = goldStroke;
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(0, 22);
+      ctx.lineTo(w, 22);
+      ctx.moveTo(0, h - 22);
+      ctx.lineTo(w, h - 22);
+      ctx.stroke();
+      ctx.strokeStyle = goldSoft;
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(0, 32);
+      ctx.lineTo(w, 32);
+      ctx.moveTo(0, h - 32);
+      ctx.lineTo(w, h - 32);
+      ctx.stroke();
     } else {
-      ctx.fillStyle = '#9B1C1C';
-      ctx.font = 'italic 600 66px Georgia, serif';
+      ctx.strokeStyle = goldStroke;
+      ctx.lineWidth = 4;
+      ctx.strokeRect(18, 18, w - 36, h - 36);
+      ctx.strokeStyle = goldSoft;
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(28, 28, w - 56, h - 56);
+    }
+
+    // Matte champagne-gold Mia She logo crest (slightly darkened on ivory for crisp contrast)
+    const logoY = style === 'blush' ? 68 : style === 'champagne' ? 54 : 52;
+    const targetW = style === 'blush' ? 248 : style === 'azure' ? 252 : 284;
+    if (this.logoLoaded && this.logoImg) {
+      const targetH = (this.logoImg.height / this.logoImg.width) * targetW;
+      if (isIvory) ctx.filter = 'brightness(0.76) contrast(1.18)';
+      ctx.drawImage(this.logoImg, (w - targetW) / 2, logoY, targetW, targetH);
+      ctx.filter = 'none';
+    } else {
+      ctx.fillStyle = goldStroke;
+      ctx.font = '600 56px Georgia, serif';
       ctx.textAlign = 'center';
-      ctx.fillText('Mia She', w / 2, 188);
-      ctx.fillStyle = '#1C1915';
+      ctx.fillText('MIA SHE', w / 2, 188);
+      ctx.fillStyle = isIvory ? '#6F5829' : '#D9C69B';
       ctx.font = '500 18px sans-serif';
       ctx.fillText('LUXURY PERFUMES', w / 2, 224);
     }
 
     // Fine gold divider
-    ctx.strokeStyle = '#C9A45C';
-    ctx.lineWidth = 2;
+    const divY = style === 'blush' ? 298 : 306;
+    ctx.strokeStyle = goldStroke;
+    ctx.lineWidth = 1.5;
     ctx.beginPath();
-    ctx.moveTo(96, 304);
-    ctx.lineTo(w - 96, 304);
+    ctx.moveTo(style === 'blush' ? 114 : 92, divY);
+    ctx.lineTo(w - (style === 'blush' ? 114 : 92), divY);
     ctx.stroke();
 
     // Dynamic Perfume Title
-    ctx.fillStyle = '#181410';
+    ctx.fillStyle = isIvory ? '#201911' : '#FBF6EA';
     ctx.textAlign = 'center';
     const upperName = this.activePerfume.name.toUpperCase();
-    ctx.font = upperName.length > 10 ? '600 34px Georgia, serif' : '600 44px Georgia, serif';
-    ctx.fillText(upperName, w / 2, 366);
+    ctx.font = upperName.length > 10 ? '600 32px Georgia, serif' : '600 42px Georgia, serif';
+    ctx.fillText(upperName, w / 2, style === 'blush' ? 354 : 366);
 
     // Concentration & Volume
-    ctx.fillStyle = '#6E5A35';
-    ctx.font = '600 18px sans-serif';
-    ctx.fillText('EAU DE PARFUM', w / 2, 412);
-    ctx.fillStyle = '#332C22';
-    ctx.font = '500 16px sans-serif';
-    ctx.fillText(`${this.activeVolumeLabel}  ·  MIA SHE`, w / 2, 448);
+    ctx.fillStyle = goldStroke;
+    ctx.font = '600 17px sans-serif';
+    ctx.fillText('EAU DE PARFUM', w / 2, style === 'blush' ? 396 : 410);
+    ctx.fillStyle = isIvory ? '#6A5E4E' : '#CFC1A2';
+    ctx.font = '500 15px sans-serif';
+    ctx.fillText(`${this.activeVolumeLabel}  ·  MIA SHE`, w / 2, style === 'blush' ? 428 : 444);
 
+    ctx.restore();
     this.labelTexture.needsUpdate = true;
   }
 
   public setPerfume(perfume: Perfume, volumeLabel?: string) {
     const styleChanged = perfume.visual.botanicalStyle !== this.activePerfume.visual.botanicalStyle;
+    const nextBottleStyle = resolveBottleStyle(perfume.id);
+    const bottleStyleChanged = nextBottleStyle !== this.activeBottleStyle;
     this.activePerfume = perfume;
     if (volumeLabel) this.activeVolumeLabel = volumeLabel;
-    this.redrawLabel();
+    if (bottleStyleChanged) {
+      this.mountBottleStyle(nextBottleStyle);
+    } else {
+      this.redrawLabel();
+    }
     if (styleChanged) {
       this.rebuildBotanicals(perfume.visual.botanicalStyle, perfume.visual.accentHex);
     }
@@ -1194,13 +1067,13 @@ export class PerfumeSceneController {
     const sheenPhase = (elapsed * 0.16) % 1.8;
     if (sheenPhase <= 1.0) {
       this.labelSheenTex.offset.x = -0.35 + sheenPhase * 1.1;
-      this.labelSheenMat.opacity = Math.sin(sheenPhase * Math.PI) * 0.34;
+      this.bottleRig.labelSheenMat.opacity = Math.sin(sheenPhase * Math.PI) * 0.34;
     } else {
-      this.labelSheenMat.opacity = 0;
+      this.bottleRig.labelSheenMat.opacity = 0;
     }
     const edgeShimmer = Math.sin(elapsed * 0.85 + this.pointerX * 1.4);
-    this.leftGlassSpecMat.opacity = 0.22 + Math.max(0, edgeShimmer) * 0.14;
-    this.rightGlassSpecMat.opacity = 0.16 + Math.max(0, -edgeShimmer) * 0.14;
+    this.bottleRig.leftSpecMat.opacity = 0.22 + Math.max(0, edgeShimmer) * 0.14;
+    this.bottleRig.rightSpecMat.opacity = 0.16 + Math.max(0, -edgeShimmer) * 0.14;
 
     // 3. Smooth bottle scale (50ml / 100ml / 10ml travel)
     this.currentScale = THREE.MathUtils.damp(this.currentScale, this.targetScale, 6, dt);
@@ -1208,11 +1081,11 @@ export class PerfumeSceneController {
 
     // 4. Exploded Cap Animation (Inspect mode)
     this.currentExplode = THREE.MathUtils.damp(this.currentExplode, this.targetExplode, 5.5, dt);
-    this.capGroup.position.y = 2.18 + this.currentExplode * 0.92;
-    this.atomizerGroup.position.y = 2.18 + this.currentExplode * 0.34;
-    this.collarGroup.position.y = 1.96 + this.currentExplode * 0.1;
+    this.bottleRig.capGroup.position.y = this.bottleRig.capBaseY + this.currentExplode * 0.92;
+    this.bottleRig.atomizerGroup.position.y = this.bottleRig.atomizerBaseY + this.currentExplode * 0.34;
+    this.bottleRig.collarGroup.position.y = this.bottleRig.collarBaseY + this.currentExplode * 0.1;
     this.currentCapSpin = THREE.MathUtils.damp(this.currentCapSpin, this.targetExplode * Math.PI * 0.35, 5, dt);
-    this.capGroup.rotation.y = this.currentCapSpin;
+    this.bottleRig.capGroup.rotation.y = this.currentCapSpin;
 
     // 5. Scroll choreography vs Inspect orbit
     if (this.mode === 'scroll') {
@@ -1274,6 +1147,7 @@ export class PerfumeSceneController {
       item.mesh.geometry.dispose();
       (item.mesh.material as THREE.Material).dispose();
     }
+    this.bottleRig?.disposables.forEach((d) => d.dispose());
     this.disposables.forEach((d) => d.dispose());
     this.renderer.dispose();
     if (this.renderer.domElement.parentElement === this.container) {

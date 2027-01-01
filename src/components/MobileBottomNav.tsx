@@ -109,7 +109,7 @@ export const MobileBottomNav: React.FC = () => {
           >
             <ShoppingBag className="h-[19px] w-[19px]" strokeWidth={currentTab === 'bag' ? 2.2 : 1.75} />
             {cartCount > 0 && (
-              <span className="absolute -top-0.5 right-1.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[#9B1C1C] px-1 text-[9px] font-bold tabular-nums text-white">
+              <span className="absolute -top-0.5 right-1.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[#D4B36D] px-1 text-[9px] font-bold tabular-nums text-[#15120E]">
                 {cartCount}
               </span>
             )}

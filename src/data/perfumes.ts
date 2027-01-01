@@ -78,7 +78,8 @@ export interface Perfume {
   tag?: string;
 }
 
-export const MIASHE_LOGO_URL = '/assets/aistudio/Mia_She_Luxury_Perfumes_Logo_e8f334ad.png';
+export const MIASHE_LOGO_URL = '/assets/aistudio/miashe_logo_transparent.png';
+export const MIASHE_WORDMARK_URL = '/assets/aistudio/miashe_wordmark_transparent.png';
 
 export const STANDARD_CAUTION =
   'For external use only. Avoid contact with eyes. Keep away from heat and flames. Keep out of reach of children.';

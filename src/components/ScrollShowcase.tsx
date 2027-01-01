@@ -137,27 +137,27 @@ export const ScrollShowcase: React.FC = () => {
         <div className="relative mx-auto grid w-full max-w-7xl flex-1 grid-cols-1 items-center gap-2 px-4 py-2 md:gap-4 md:px-10 md:py-4 lg:grid-cols-12">
           {/* Left Editorial Hero Copy */}
           <div className="relative z-10 flex flex-col justify-center lg:col-span-6 order-2 lg:order-1 pb-2 lg:pb-0">
-            <p className="text-[10px] font-medium tracking-[0.24em] text-[#D9B66B] uppercase md:text-[11px]">
+            <p className="text-[10px] font-medium tracking-[0.24em] text-[#D4B36D] uppercase md:text-[11px]">
               Discover Your Signature Scent
-              <span className="mx-2 text-[#D9B66B]/45" aria-hidden="true">·</span>
+              <span className="mx-2 text-[#D4B36D]/45" aria-hidden="true">·</span>
               <span className="text-[#E0D6C6]">{activePerfume.name}</span>
             </p>
 
-            <h1 className="mt-2 font-serif text-[clamp(2.35rem,5.4vw,4.7rem)] font-normal leading-[0.98] tracking-tight text-[#FAF8F5] md:mt-3">
+            <h1 className="mt-2 font-serif text-[clamp(2.35rem,5.4vw,4.7rem)] font-normal leading-[0.98] tracking-tight text-[#FBF9F4] md:mt-3">
               A Fragrance
               <br />
-              <span className="italic text-[#D9B66B]">That Defines You</span>
+              <span className="italic text-[#D4B36D]">That Defines You</span>
             </h1>
 
             <p className="mt-2.5 max-w-md text-xs leading-relaxed text-[#DDD2C2] md:mt-4 md:text-[15px]">
-              Luxury Eau de Parfum crafted with the finest botanicals to leave a lasting impression—now pouring <strong className="font-medium text-[#FAF8F5]">{activePerfume.name}</strong> ({activePerfume.fragranceProfile.slice(0, 3).join(', ')}).
+              Luxury Eau de Parfum crafted with the finest botanicals to leave a lasting impression—now pouring <strong className="font-medium text-[#FBF9F4]">{activePerfume.name}</strong> ({activePerfume.fragranceProfile.slice(0, 3).join(', ')}).
             </p>
 
             {/* Champagne Gold Rectangular-Luxury Buttons */}
             <div className="mt-5 flex flex-wrap items-center gap-3 md:mt-7">
               <a
                 href="#collections"
-                className="inline-flex h-10 items-center justify-center rounded-sm bg-[#D9B66B] px-7 text-[11px] font-bold tracking-[0.14em] uppercase text-[#0D0B09] transition-all active:scale-95 hover:bg-[#E7CA82] whitespace-nowrap shrink-0 md:h-11 md:px-8"
+                className="inline-flex h-10 items-center justify-center rounded-sm bg-[#D4B36D] px-7 text-[11px] font-bold tracking-[0.14em] uppercase text-[#110E0B] transition-all active:scale-95 hover:bg-[#E4C98C] whitespace-nowrap shrink-0 md:h-11 md:px-8"
               >
                 Shop Now
               </a>
@@ -174,28 +174,28 @@ export const ScrollShowcase: React.FC = () => {
             {/* 4-Column Hero Trust Strip matching reference */}
             <div className="mt-6 hidden max-w-xl grid-cols-4 gap-3 border-t border-white/15 pt-5 text-[#EFE7DA] sm:grid md:mt-8">
               <div className="flex items-start gap-2">
-                <Leaf className="mt-0.5 h-4 w-4 shrink-0 text-[#D9B66B]" aria-hidden="true" />
+                <Leaf className="mt-0.5 h-4 w-4 shrink-0 text-[#D4B36D]" aria-hidden="true" />
                 <div>
                   <span className="block text-[10px] font-semibold tracking-[0.06em] uppercase leading-tight">Premium</span>
                   <span className="block text-[10px] text-[#C8BEB0] leading-tight">Ingredients</span>
                 </div>
               </div>
               <div className="flex items-start gap-2">
-                <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-[#D9B66B]" aria-hidden="true" />
+                <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-[#D4B36D]" aria-hidden="true" />
                 <div>
                   <span className="block text-[10px] font-semibold tracking-[0.06em] uppercase leading-tight">Expertly</span>
                   <span className="block text-[10px] text-[#C8BEB0] leading-tight">Crafted</span>
                 </div>
               </div>
               <div className="flex items-start gap-2">
-                <Award className="mt-0.5 h-4 w-4 shrink-0 text-[#D9B66B]" aria-hidden="true" />
+                <Award className="mt-0.5 h-4 w-4 shrink-0 text-[#D4B36D]" aria-hidden="true" />
                 <div>
                   <span className="block text-[10px] font-semibold tracking-[0.06em] uppercase leading-tight">Long</span>
                   <span className="block text-[10px] text-[#C8BEB0] leading-tight">Lasting</span>
                 </div>
               </div>
               <div className="flex items-start gap-2">
-                <Gift className="mt-0.5 h-4 w-4 shrink-0 text-[#D9B66B]" aria-hidden="true" />
+                <Gift className="mt-0.5 h-4 w-4 shrink-0 text-[#D4B36D]" aria-hidden="true" />
                 <div>
                   <span className="block text-[10px] font-semibold tracking-[0.06em] uppercase leading-tight">Elegant</span>
                   <span className="block text-[10px] text-[#C8BEB0] leading-tight">Packaging</span>

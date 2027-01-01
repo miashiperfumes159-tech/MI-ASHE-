@@ -33,7 +33,7 @@ export const SplitBanners: React.FC = () => {
           {/* Card 1: Dark Obsidian Exclusive Offer */}
           <div className="group relative flex min-h-[225px] items-center justify-between overflow-hidden rounded-xl bg-gradient-to-br from-[#231912] via-[#120D09] to-[#0A0806] p-6 text-[#FAF8F5]">
             <div className="relative z-10 max-w-[175px]">
-              <p className="text-[10px] font-semibold tracking-[0.18em] text-[#D9B66B] uppercase">
+              <p className="text-[10px] font-semibold tracking-[0.18em] text-[#D4B36D] uppercase">
                 Exclusive Offer
               </p>
               <h3 className="mt-1.5 font-serif text-[26px] font-normal leading-[1.12]">
@@ -42,7 +42,7 @@ export const SplitBanners: React.FC = () => {
               <button
                 type="button"
                 onClick={handleFirstOrder}
-                className="mt-5 inline-flex h-8 items-center rounded-sm bg-[#D9B66B] px-4 text-[10px] font-bold tracking-[0.14em] uppercase text-[#0D0B09] transition-colors hover:bg-[#E7CA82] cursor-pointer"
+                className="mt-5 inline-flex h-8 items-center rounded-sm bg-[#D4B36D] px-4 text-[10px] font-bold tracking-[0.14em] uppercase text-[#110E0B] transition-colors hover:bg-[#E4C98C] cursor-pointer"
               >
                 Shop Now
               </button>
@@ -98,7 +98,7 @@ export const SplitBanners: React.FC = () => {
           {/* Card 3: Midnight Noir Limited Edition */}
           <div className="group relative flex min-h-[225px] items-center justify-between overflow-hidden rounded-xl bg-gradient-to-br from-[#1C1612] via-[#100C09] to-[#060504] p-6 text-[#FAF8F5]">
             <div className="relative z-10 max-w-[175px]">
-              <p className="text-[10px] font-semibold tracking-[0.18em] text-[#D9B66B] uppercase">
+              <p className="text-[10px] font-semibold tracking-[0.18em] text-[#D4B36D] uppercase">
                 Limited Edition
               </p>
               <h3 className="mt-1.5 font-serif text-[26px] font-normal leading-[1.12]">
@@ -107,7 +107,7 @@ export const SplitBanners: React.FC = () => {
               <button
                 type="button"
                 onClick={handleLuxury}
-                className="mt-5 inline-flex h-8 items-center rounded-sm bg-[#D9B66B] px-4 text-[10px] font-bold tracking-[0.14em] uppercase text-[#0D0B09] transition-colors hover:bg-[#E7CA82] cursor-pointer"
+                className="mt-5 inline-flex h-8 items-center rounded-sm bg-[#D4B36D] px-4 text-[10px] font-bold tracking-[0.14em] uppercase text-[#110E0B] transition-colors hover:bg-[#E4C98C] cursor-pointer"
               >
                 Discover Now
               </button>
@@ -142,7 +142,7 @@ export const SplitBanners: React.FC = () => {
               { Icon: Award, title: 'Satisfaction Guarantee', desc: 'Hand-packed in luxury gold boxes.' },
             ].map(({ Icon, title, desc }) => (
               <div key={title} className="flex flex-col items-center text-center sm:flex-row sm:items-center sm:text-left sm:justify-center gap-3">
-                <Icon className="h-6 w-6 shrink-0 text-[#B48C3C] stroke-[1.4]" aria-hidden="true" />
+                <Icon className="h-6 w-6 shrink-0 text-[#D4B36D] stroke-[1.4]" aria-hidden="true" />
                 <div>
                   <p className="text-[11px] font-bold tracking-[0.06em] uppercase text-[#1C1814]">{title}</p>
                   <p className="mt-0.5 text-[11px] text-[#7D7265]">{desc}</p>
